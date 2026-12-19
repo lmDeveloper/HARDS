@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1a100c" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="HARDS" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="assets/icon-512.png" />
+  <title>HARDS · 魔法学院决斗</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="theme-hogwarts mode-3d">
+
+  <!-- ==================== 1. 阵营选择界面 ==================== -->
+  <section id="select-screen">
+    <div class="title-banner">
+      <h1>魔法学院战线决斗</h1>
+      <p>4×5 战棋沙盘 · 双学院动态主题 · 40 张平衡卡组 · 人机对战（PVE）</p>
+    </div>
+
+    <div class="faction-choices">
+      <!-- 霍格沃茨 -->
+      <div class="faction-card hogwarts-choice" data-faction="hogwarts">
+        <div class="faction-card-top">
+          <div class="faction-cardback-preview" style="background-image: url('assets/cardback_hogwarts.jpg');" title="霍格沃茨专属卡背"></div>
+          <div class="faction-portraits-strip">
+            <img src="assets/portraits/hw_harry.jpg" alt="哈利" />
+            <img src="assets/portraits/hw_hermione.jpg" alt="赫敏" />
+            <img src="assets/portraits/hw_dumbledore.jpg" alt="邓布利多" />
+          </div>
+        </div>
+        <div class="faction-card-body">
+          <h2>🦁 霍格沃茨魔法学校</h2>
+          <div class="sub">Hogwarts School of Witchcraft and Wizardry</div>
+          <div class="faction-stats">
+            <span class="pill">18 不重复人物 (15生+3师)</span>
+            <span class="pill">17 指令</span>
+            <span class="pill">5 不重复反制</span>
+          </div>
+          <p>暗红鎏金古堡主题。擅长多重反制咒语埋伏、伙伴相邻守护与高机动魁地奇飞行突袭。</p>
+          <button class="select-btn">以霍格沃茨出战 →</button>
+        </div>
+      </div>
+
+      <!-- 布斯巴顿 -->
+      <div class="faction-card beauxbatons-choice" data-faction="beauxbatons">
+        <div class="faction-card-top">
+          <div class="faction-cardback-preview" style="background-image: url('assets/cardback_beauxbatons.jpg');" title="布斯巴顿专属卡背"></div>
+          <div class="faction-portraits-strip">
+            <img src="assets/portraits/bb_fleur.jpg" alt="芙蓉" />
+            <img src="assets/portraits/bb_maxime.jpg" alt="马克西姆" />
+            <img src="assets/portraits/bb_flamel.jpg" alt="尼可·勒梅" />
+          </div>
+        </div>
+        <div class="faction-card-body">
+          <h2>🦋 布斯巴顿魔法学院</h2>
+          <div class="sub">Beauxbatons Academy of Magic</div>
+          <div class="faction-stats">
+            <span class="pill">18 不重复人物 (16生+2师)</span>
+            <span class="pill">20 指令</span>
+            <span class="pill">2 不重复反制</span>
+          </div>
+          <p>冰蓝银白宫殿主题。擅长高频优雅魔咒、减行动费拉扯、媚娃魅惑击退与幻术折射。</p>
+          <button class="select-btn">以布斯巴顿出战 →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="select-footer" style="flex-wrap:wrap;justify-content:center;">
+      <button class="hud-btn" id="btn-open-pvp" style="background:linear-gradient(135deg,#8b1e24,#2e6d9e);font-weight:800;padding:7px 14px;">🌐 局域网双人联机（同一Wi-Fi对打）</button>
+      <button class="hud-btn" id="btn-open-codex-start">📖 全卡图鉴</button>
+      <button class="hud-btn" id="btn-open-rules-start">📜 规则</button>
+      <button class="hud-btn" id="btn-fullscreen-start">⛶ 全屏</button>
+      <a class="hud-btn" href="魔法学院决斗-iPad免安装版.zip" download style="text-decoration:none;display:inline-flex;align-items:center;">📥 下载离线包</a>
+      <button class="hud-btn hidden" id="btn-install-pwa">📲 安装到安卓桌面</button>
+    </div>
+  </section>
+
+  <!-- ==================== 2. 主战场界面（全屏大棋盘） ==================== -->
+  <main id="game-screen" class="hidden">
+    <!-- Top HUD -->
+    <header class="top-bar">
+      <div class="hud-group">
+        <span id="enemy-title" class="hud-faction-label">敌方学院</span>
+        <span id="enemy-mana" class="pill">敌方魔力 0/0</span>
+        <span id="enemy-deck" class="pill">牌库 40</span>
+        <div id="enemy-hand-strip" class="enemy-hand-strip" title="敌方手牌"></div>
+        <div class="counter-mini-group" title="敌方暗置反制">
+          <span>敌反制:</span>
+          <div id="enemy-cnt-icons" class="counter-icons"></div>
+          <span id="enemy-cnt-num" class="cnt-num">0</span>
+        </div>
+      </div>
+
+      <div class="hud-group">
+        <div id="turn-badge" class="turn-badge">开局布阵</div>
+      </div>
+
+      <div class="hud-group hud-actions-desktop">
+        <button class="hud-btn" id="btn-rot-left" title="向左旋转3D视角">↶ 左旋</button>
+        <button class="hud-btn" id="btn-rot-right" title="向右旋转3D视角">↷ 右旋</button>
+        <button class="hud-btn" id="btn-3d" title="切换3D/2D视角">🧊 3D视角</button>
+        <button class="hud-btn" id="btn-fullscreen" title="切换全屏">⛶ 全屏</button>
+        <button class="hud-btn" id="btn-graveyard" title="查看所有已离场人物、已施放指令及造成的效果">🪦 离场 (0)</button>
+        <button class="hud-btn" id="btn-toggle-log">📋 战报</button>
+        <button class="hud-btn" id="btn-bgm">🎵 音乐</button>
+        <button class="hud-btn" id="btn-upload-bgm" title="导入本地MP3电影主题曲">🎼 导入BGM</button>
+        <input type="file" id="bgm-file-input" accept="audio/*" class="hidden" />
+        <button class="hud-btn" id="btn-sound">🔊 音效</button>
+        <button class="hud-btn" id="btn-codex">📖 图鉴</button>
+        <button class="hud-btn" id="btn-rules">📜 规则</button>
+        <button class="hud-btn" id="btn-switch-faction">🔄 换学院</button>
+      </div>
+      <div class="hud-group hud-actions-mobile">
+        <button class="hud-btn" id="btn-fullscreen-m">⛶ 全屏</button>
+        <button class="hud-btn" id="btn-mobile-menu">☰ 菜单</button>
+      </div>
+    </header>
+
+    <!-- Full-Viewport Center 4x5 Board -->
+    <section class="board-stage">
+      <div id="phase-banner" class="phase-banner">请在我方半场（下方两排任意格）点击放置你的学院牌！</div>
+      <div id="board-grid" class="board-grid"></div>
+
+      <!-- Floating Hover Inspector (appears on left only when hovering a card, never squeezes board!) -->
+      <aside id="card-inspector" class="floating-inspector hidden"></aside>
+
+      <!-- Collapsible Battle Log Drawer (toggled via top button) -->
+      <aside id="log-drawer" class="log-drawer hidden">
+        <div class="log-title">
+          <span>⚔️ 战局记录</span>
+          <button class="hud-btn" id="btn-close-log" style="padding:2px 8px;font-size:0.75rem;">✕</button>
+        </div>
+        <div id="log-list" class="log-list"></div>
+      </aside>
+    </section>
+
+    <!-- Bottom Hand & Action Bar (Always 100% visible: Deck + Hand + Mana + End Turn!) -->
+    <footer class="hand-bar">
+      <div class="left-dock">
+        <div class="deck-pile" title="我方牌库">
+          <span id="player-deck-count" class="deck-count">牌库 40</span>
+        </div>
+        <div class="player-counters-dock" title="我方暗置反制">
+          <div style="font-size:0.72rem;color:var(--accent);font-weight:700;">我方反制 (<span id="player-cnt-num">0</span>)</div>
+          <div id="player-cnt-icons" class="counter-icons"></div>
+        </div>
+      </div>
+
+      <div id="hand-cards" class="hand-cards"></div>
+
+      <div class="right-dock">
+        <div class="mana-pill-box">
+          <div class="mana-display">
+            <span id="player-title">💎 我方魔力</span>
+            <span id="player-mana-text" class="mana-big-num">1 / 1</span>
+          </div>
+          <div id="mana-gems" class="mana-gems"></div>
+        </div>
+        <button id="btn-beast-tame" class="beast-btn hidden">🐾 驯兽撤回</button>
+        <button id="btn-end-turn" class="end-turn-btn" disabled>⏭️ 结束回合</button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- SVG Spell/Attack Beam & Magic Rune VFX Overlay -->
+  <svg id="fx-overlay"></svg>
+  <div id="vfx-layer" class="vfx-layer"></div>
+
+  <!-- ==================== 3. 全卡图鉴 Modal ==================== -->
+  <div id="codex-modal" class="modal-backdrop hidden">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h2>📖 魔法学院全卡图鉴（霍格沃茨 40 张 · 布斯巴顿 40 张）</h2>
+        <button class="hud-btn" id="btn-close-codex">✕ 关闭</button>
+      </div>
+      <div class="modal-body">
+        <div class="codex-tabs">
+          <button class="hud-btn" data-codex="hogwarts">🦁 霍格沃茨 (18人物 + 17指令 + 5反制)</button>
+          <button class="hud-btn" data-codex="beauxbatons">🦋 布斯巴顿 (18人物 + 20指令 + 2反制)</button>
+        </div>
+        <div id="codex-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. 规则速查 Modal ==================== -->
+  <div id="rules-modal" class="modal-backdrop hidden">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h2>📜 规则与词条速查</h2>
+        <button class="hud-btn" id="btn-close-rules">✕ 关闭</button>
+      </div>
+      <div class="modal-body">
+        <div class="rules-grid">
+          <div class="rule-block">
+            <h3>1. 4×5 棋盘与自由布阵</h3>
+            <p>开局时，你可在己方底线两排（第3排我方前线、第4排我方支援线，共10格）<strong>任选一格放置学院牌（20血）</strong>。击破敌方学院即获胜！</p>
+          </div>
+          <div class="rule-block">
+            <h3>2. 魔力与抽牌</h3>
+            <p>第 1 回合 <strong>1 费</strong>，此后每回合上限 +1 并回满（持续增长）。先手起手 <strong>3 张</strong>，后手起手 <strong>4 张</strong>，每回合开始抽 <strong>1 张</strong>。</p>
+          </div>
+          <div class="rule-block">
+            <h3>3. 部署与横竖走、斜着打</h3>
+            <p>人物只能部署在<strong>己方支援线</strong>或<strong>紧挨学院牌的空格</strong>。普通人物横/竖走 1 格，<strong>飞行</strong>直线横/竖走 2 格（不拐弯）；攻击可横、竖、斜直线打击（不拐弯）。</p>
+          </div>
+          <div class="rule-block">
+            <h3>4. 独家魔法词条</h3>
+            <p>🐾 <strong>驯兽</strong>：每回合1次，免费撤回己方支援线空位。<br />🔮 <strong>幻术</strong>：限1次，将敌方指令或反制转为友方使用。<br />🪽 <strong>飞行</strong>：每回合直线横/竖移动最多2格。</p>
+          </div>
+          <div class="rule-block">
+            <h3>5. KARDS 经典词条</h3>
+            <p>⚡<strong>闪击</strong>（登场即动）· 🛡️<strong>守护</strong>（保护相邻格防近战）· 🗡️<strong>伏击</strong>（被攻先手反击）· ⚔️<strong>连击</strong>（每回合打2次）· 🧱<strong>重甲</strong>（固定减伤）· 💥<strong>震慑</strong>（首攻无反击）· 🌫️<strong>烟幕</strong>（行动前不可选中）· ⭐<strong>老兵</strong>（进敌前线或战后+1/+2）。</p>
+          </div>
+          <div class="rule-block">
+            <h3>6. 卡组构成（40 vs 40）</h3>
+            <p><strong>霍格沃茨</strong>：18不重复人物 + 17指令(最多3重复) + 5不重复反制。<br /><strong>布斯巴顿</strong>：18不重复人物 + 20指令(最多3重复) + 2不重复反制。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 5. 离场牌与效果记录 Modal ==================== -->
+  <div id="graveyard-modal" class="modal-backdrop hidden">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h2>🪦 已离场牌与生效记录（按最新排序）</h2>
+        <button class="hud-btn" id="btn-close-graveyard">✕ 关闭</button>
+      </div>
+      <div class="modal-body">
+        <div class="codex-tabs">
+          <button class="hud-btn" data-grave="all">全部离场</button>
+          <button class="hud-btn" data-grave="player">我方离场</button>
+          <button class="hud-btn" data-grave="ai">敌方离场</button>
+        </div>
+        <div id="graveyard-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 6. 局域网双人联机大厅 Modal ==================== -->
+  <div id="pvp-modal" class="modal-backdrop hidden">
+    <div class="modal-window" style="max-width: 520px;">
+      <div class="modal-header">
+        <h2>🌐 局域网双机联机对战</h2>
+        <button class="hud-btn" id="btn-close-pvp">✕ 关闭</button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:16px;">
+        <div class="rule-block">
+          <h3>方式一：我是房主 · 创建房间</h3>
+          <p style="font-size:0.82rem;opacity:0.85;margin-bottom:10px;">选择你的学院建房（先手），将生成的 4 位房间号告诉好友：</p>
+          <div style="display:flex;gap:10px;">
+            <button class="select-btn" id="btn-pvp-host-hw" style="background:linear-gradient(135deg,#9d232a,#5c1116);font-size:0.88rem;padding:9px;">🦁 霍格沃茨建房</button>
+            <button class="select-btn" id="btn-pvp-host-bb" style="background:linear-gradient(135deg,#3a82ba,#1f4d73);font-size:0.88rem;padding:9px;">🦋 布斯巴顿建房</button>
+          </div>
+          <div id="pvp-room-wait" class="hidden" style="margin-top:12px;text-align:center;padding:12px;background:rgba(0,0,0,0.45);border-radius:10px;border:1.5px solid #ffd54f;">
+            <div style="font-size:0.82rem;color:#f4d88c;">房间已创建！请好友输入以下房间号：</div>
+            <div id="pvp-room-code-display" style="font-size:2.4rem;font-weight:900;letter-spacing:8px;color:#fff;margin:4px 0;">----</div>
+            <div style="font-size:0.78rem;opacity:0.8;">⏳ 正在等待好友加入...</div>
+          </div>
+        </div>
+
+        <div class="rule-block">
+          <h3>方式二：加入好友房间</h3>
+          <p style="font-size:0.82rem;opacity:0.85;margin-bottom:8px;">输入房主的 4 位房间号，加入后自动执另一所学院（后手）：</p>
+          <div style="display:flex;gap:8px;">
+            <input id="pvp-join-input" type="text" inputmode="numeric" maxlength="6" placeholder="输入4位房间号" style="flex:1;padding:9px 12px;border-radius:8px;border:1.5px solid #d4af37;background:rgba(0,0,0,0.45);color:#fff;font-size:1rem;letter-spacing:3px;text-align:center;" />
+            <button class="end-turn-btn" id="btn-pvp-join" style="width:auto;padding:9px 18px;font-size:0.9rem;">⚔️ 加入对战</button>
+          </div>
+        </div>
+
+        <div id="pvp-status-msg" style="text-align:center;font-size:0.84rem;color:#ff8a80;min-height:18px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 7. 胜负结算 Modal ==================== -->
+  <div id="gameover-modal" class="modal-backdrop hidden">
+    <div class="modal-window" style="max-width: 460px; text-align: center;">
+      <div class="modal-header">
+        <h2 id="gameover-title">决斗结束</h2>
+      </div>
+      <div class="modal-body" style="padding: 28px 24px;">
+        <p id="gameover-desc" style="font-size: 1.05rem; margin-bottom: 22px; line-height: 1.6;"></p>
+        <div style="display: flex; gap: 12px; justify-content: center;">
+          <button class="end-turn-btn" id="btn-rematch" style="width: auto; padding: 10px 24px;">再来一局</button>
+          <button class="hud-btn" id="btn-back-select" style="padding: 10px 20px;">切换学院</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/cards.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/net.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
