@@ -395,9 +395,9 @@ class MagicSoundFX {
     this.stopBGM();
     if (!this.enabled || !this.bgmEnabled) return;
 
-    // Auto-load Hedwig's Theme MP3 as the default looping game BGM
+    // Auto-load Hedwig's Theme BGM as the default looping game music
     if (!this.customBgmAudio) {
-      const audio = new Audio('assets/bgm_hedwig.mp3');
+      const audio = new Audio('assets/bgm_hedwig.m4a');
       audio.loop = true;
       audio.volume = 0.42;
       this.customBgmAudio = audio;
