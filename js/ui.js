@@ -332,10 +332,13 @@
         }
 
         cellDiv.addEventListener('click', () => onBoardCellClick(r, c));
-        cellDiv.addEventListener('mouseenter', () => {
-          if (entity) renderInspector(entity);
-        });
-        cellDiv.addEventListener('mouseleave', () => hideInspector());
+        // Only bind hover inspector on true mouse devices so iPad Safari never swallows the 1st tap!
+        if (!isTouchDevice()) {
+          cellDiv.addEventListener('mouseenter', () => {
+            if (entity) renderInspector(entity);
+          });
+          cellDiv.addEventListener('mouseleave', () => hideInspector());
+        }
         grid.appendChild(cellDiv);
       }
     }
@@ -619,10 +622,12 @@
         ${bottomStats}
       `;
 
-      // Outer hand card stays crisp & steady; ONLY the 2.5D character layers inside shift in parallax!
-      el.addEventListener('mouseenter', () => renderInspector(card));
-      bind25DParallax(el);
-      el.addEventListener('mouseleave', () => hideInspector());
+      // Only bind hover inspector on true mouse devices so iPad/phone taps trigger immediately!
+      if (!isTouchDevice()) {
+        el.addEventListener('mouseenter', () => renderInspector(card));
+        bind25DParallax(el);
+        el.addEventListener('mouseleave', () => hideInspector());
+      }
       el.addEventListener('click', () => onHandCardClick(idx));
       box.appendChild(el);
     });

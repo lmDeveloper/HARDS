@@ -677,15 +677,19 @@ body {
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition: transform 0.14s, box-shadow 0.14s, border-color 0.14s, background 0.14s;
 }
 
 .board-cell.row-0, .board-cell.row-1 { background: var(--enemy-line-tint); }
 .board-cell.row-2, .board-cell.row-3 { background: var(--player-line-tint); }
 
-.board-cell:hover {
-  border-color: rgba(255, 232, 165, 0.85);
-  background: rgba(255, 244, 210, 0.24);
+@media (hover: hover) and (pointer: fine) {
+  .board-cell:hover {
+    border-color: rgba(255, 232, 165, 0.85);
+    background: rgba(255, 244, 210, 0.24);
+  }
 }
 
 .board-cell.valid-hq {
@@ -926,8 +930,10 @@ body {
   transition: opacity 0.2s ease;
 }
 
-.board-cell:hover .hq-overlay {
-  opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+  .board-cell:hover .hq-overlay {
+    opacity: 1;
+  }
 }
 
 .hq-name {
@@ -1202,10 +1208,12 @@ body {
   border-color: #7ab6e8;
 }
 
-.hand-card:hover {
-  transform: translateY(-10px) scale(1.04);
-  z-index: 20;
-  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.75), 0 0 16px var(--card-glow);
+@media (hover: hover) and (pointer: fine) {
+  .hand-card:hover {
+    transform: translateY(-10px) scale(1.04);
+    z-index: 20;
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.75), 0 0 16px var(--card-glow);
+  }
 }
 
 .hand-card.playable {
@@ -1384,6 +1392,7 @@ body.mode-3d.theme-beauxbatons .board-grid {
 
 body.mode-3d .board-cell {
   transform-style: preserve-3d;
+  transform: translateZ(2px);
   box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.45), inset 0 -1px 3px rgba(255, 240, 200, 0.22);
 }
 
@@ -1396,6 +1405,7 @@ body.mode-3d .board-cell {
   display: flex;
   align-items: center;
   justify-content: center;
+  pointer-events: none;
 }
 
 .unit-pedestal { display: none; }
@@ -1438,7 +1448,7 @@ body.mode-3d .guard-unit .guard-shield-3d::after {
 
 /* Standing Card Frame stays steady, embossed & vertical 3:4 portrait ratio (height > width)! */
 body.mode-3d .board-card {
-  height: 108%;
+  height: 98%;
   width: auto;
   aspect-ratio: 3 / 4;
   max-width: 92%;
@@ -1446,6 +1456,7 @@ body.mode-3d .board-card {
   transform-origin: center bottom;
   transform-style: preserve-3d;
   overflow: visible;
+  pointer-events: none;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   box-shadow:
     0 6px 0 #7a551c,
@@ -1459,13 +1470,13 @@ body.mode-3d .board-card.faction-beauxbatons {
 }
 
 /* ==================== 5-LAYER 2.5D CHARACTER PORTRAIT STAGE (INSIDE CARD ONLY!) ==================== */
+/* Use isolation + 2D parallax transforms so layers never pierce Z < 0 behind board cells on iPad Safari */
 .p25d-stage {
   position: relative;
   width: 100%;
   height: 100%;
   overflow: hidden;
-  perspective: 420px;
-  transform-style: preserve-3d;
+  isolation: isolate;
   background: #141c30;
   border-bottom: 2px solid #cfa048;
   --px: 0;
@@ -1488,7 +1499,7 @@ body.mode-3d .board-card.faction-beauxbatons {
   inset: -12%;
   background-size: cover;
   background-position: center 22%;
-  transform: translate3d(calc(var(--px) * -7px), calc(var(--py) * -5px), -20px) scale(1.16);
+  transform: translate(calc(var(--px) * -7px), calc(var(--py) * -5px)) scale(1.16);
   transition: transform 0.14s ease-out;
   filter: brightness(0.92) contrast(1.06);
 }
@@ -1509,14 +1520,14 @@ body.mode-3d .board-card.faction-beauxbatons {
     radial-gradient(circle at 24% 28%, rgba(255, 235, 165, 0.45), transparent 36%),
     radial-gradient(circle at 78% 68%, rgba(165, 220, 255, 0.35), transparent 40%);
   mix-blend-mode: screen;
-  transform: translate3d(calc(var(--px) * -3px), calc(var(--py) * -2px), -8px);
+  transform: translate(calc(var(--px) * -3px), calc(var(--py) * -2px));
   animation: p25dMistDrift 5s ease-in-out infinite alternate;
   pointer-events: none;
 }
 
 @keyframes p25dMistDrift {
-  0%   { opacity: 0.45; transform: translate3d(-4px, 2px, -8px) scale(1); }
-  100% { opacity: 0.85; transform: translate3d(5px, -4px, -8px) scale(1.08); }
+  0%   { opacity: 0.45; transform: translate(-4px, 2px) scale(1); }
+  100% { opacity: 0.85; transform: translate(5px, -4px) scale(1.08); }
 }
 
 /* Layer 2 (Hero Character Z): Cutout Transparent Portrait with 2.5D Depth, Cast Shadow & Alive Breathing! */
@@ -1526,10 +1537,8 @@ body.mode-3d .board-card.faction-beauxbatons {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  transform-style: preserve-3d;
-  transform: translate3d(calc(var(--px) * 9px), calc(var(--py) * 6px), 16px)
-             rotateY(calc(var(--px) * 14deg))
-             rotateX(calc(var(--py) * -10deg));
+  perspective: 360px;
+  transform: translate(calc(var(--px) * 9px), calc(var(--py) * 6px));
   transition: transform 0.12s ease-out;
   pointer-events: none;
 }
@@ -1562,7 +1571,7 @@ body.mode-3d .board-card.faction-beauxbatons {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  transform: translate3d(calc(var(--px) * 15px), calc(var(--py) * 10px), 28px);
+  transform: translate(calc(var(--px) * 15px), calc(var(--py) * 10px));
   transition: transform 0.12s ease-out;
 }
 
@@ -1608,7 +1617,7 @@ body.mode-3d .board-card.faction-beauxbatons {
   left: 50%;
   top: 50%;
   border-radius: 50%;
-  transform: translate(-50%, -50%) translateZ(4px);
+  transform: translate(-50%, -50%);
   border: 2px dashed var(--spell-color, #ffd54f);
   background: radial-gradient(circle, var(--spell-glow, rgba(255, 213, 79, 0.42)) 0%, transparent 70%);
   box-shadow: 0 0 22px var(--spell-glow, rgba(255, 213, 79, 0.55)), inset 0 0 18px var(--spell-glow, rgba(255, 213, 79, 0.35));
@@ -1617,8 +1626,8 @@ body.mode-3d .board-card.faction-beauxbatons {
 }
 
 @keyframes spellRuneIdle {
-  0%   { transform: translate(-50%, -50%) translateZ(4px) rotate(0deg); }
-  100% { transform: translate(-50%, -50%) translateZ(4px) rotate(360deg); }
+  0%   { transform: translate(-50%, -50%) rotate(0deg); }
+  100% { transform: translate(-50%, -50%) rotate(360deg); }
 }
 
 .p25d-spell-emblem-wrap {
@@ -1627,10 +1636,8 @@ body.mode-3d .board-card.faction-beauxbatons {
   display: flex;
   align-items: center;
   justify-content: center;
-  transform-style: preserve-3d;
-  transform: translate3d(calc(var(--px) * 10px), calc(var(--py) * 7px), 18px)
-             rotateY(calc(var(--px) * 15deg))
-             rotateX(calc(var(--py) * -12deg));
+  perspective: 360px;
+  transform: translate(calc(var(--px) * 10px), calc(var(--py) * 7px));
   transition: transform 0.12s ease-out;
   pointer-events: none;
 }
@@ -1742,10 +1749,16 @@ body.mode-3d .faction-beauxbatons .card-edge-top {
   background: linear-gradient(180deg, #e0f4ff, #4c86b8, #e0f4ff);
 }
 
-body.mode-3d .board-cell:hover .board-card,
 body.mode-3d .board-cell.selected-cell .board-card {
   transform: translateZ(34px) rotateX(-26deg) scale(1.08);
   box-shadow: 0 8px 0 #7a551c, 0 28px 34px rgba(0, 0, 0, 0.82), 0 0 22px var(--card-glow);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body.mode-3d .board-cell:hover .board-card {
+    transform: translateZ(34px) rotateX(-26deg) scale(1.08);
+    box-shadow: 0 8px 0 #7a551c, 0 28px 34px rgba(0, 0, 0, 0.82), 0 0 22px var(--card-glow);
+  }
 }
 
 /* Flying units visibly hover high above their board square in 3D */
@@ -1830,12 +1843,13 @@ body.mode-3d .board-card.anim-buff-3d {
 .castle-3d-model { display: none !important; }
 
 body.mode-3d .hq-card {
-  width: 98%;
-  height: 106%;
+  width: 96%;
+  height: 98%;
   border-radius: 12px;
   overflow: hidden;
   transform: translateZ(22px) rotateX(-24deg);
   transform-origin: center bottom;
+  pointer-events: none;
   border: 3px solid #ffd86b;
   box-shadow:
     0 8px 0 #8a5e1a,
@@ -1864,8 +1878,10 @@ body.mode-3d .hq-card > .hq-castle-art {
   display: block !important;
 }
 
-body.mode-3d .board-cell:hover .hq-card {
-  transform: translateZ(34px) rotateX(-28deg) scale(1.06);
+@media (hover: hover) and (pointer: fine) {
+  body.mode-3d .board-cell:hover .hq-card {
+    transform: translateZ(34px) rotateX(-28deg) scale(1.06);
+  }
 }
 
 /* HQ Status Overlay: hidden by default so castle artwork shines cleanly, appears on hover */
@@ -1883,8 +1899,10 @@ body.mode-3d .hq-overlay {
   transition: opacity 0.2s ease;
 }
 
-body.mode-3d .board-cell:hover .hq-overlay {
-  opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+  body.mode-3d .board-cell:hover .hq-overlay {
+    opacity: 1;
+  }
 }
 
 /* ---------- 3. 3D INTERACTIVE HAND CARDS WITH FOIL SHEEN ---------- */
