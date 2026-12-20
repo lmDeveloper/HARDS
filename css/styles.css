@@ -395,7 +395,7 @@ body {
   background-size: cover;
   background-position: center;
   display: grid;
-  grid-template-rows: auto 1fr 148px;
+  grid-template-rows: auto 1fr 168px;
   grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
 }
@@ -1085,7 +1085,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 5px 10px;
+  padding: 4px 10px;
   background: linear-gradient(to top, rgba(16, 10, 8, 0.96), rgba(16, 10, 8, 0.72));
   border-top: 2px solid var(--accent);
   gap: 8px;
@@ -1175,13 +1175,14 @@ body {
   gap: 8px;
   height: 100%;
   overflow-x: auto;
-  padding: 4px 8px;
+  overflow-y: hidden;
+  padding: 12px 8px 4px;
 }
 
 /* Hand Card with user's original Hogwarts & Beauxbatons parchment card backgrounds */
 .hand-card {
-  width: 112px;
-  height: 148px;
+  width: 110px;
+  height: 140px;
   flex-shrink: 0;
   border-radius: 9px;
   background: var(--parchment);
@@ -1222,7 +1223,7 @@ body {
 }
 
 .hand-card.selected {
-  transform: translateY(-14px) scale(1.06);
+  transform: translateY(-8px) scale(1.03);
   border-color: #ffe066;
   box-shadow: 0 0 20px rgba(255, 224, 102, 0.95);
 }
@@ -1672,7 +1673,7 @@ body.mode-3d .board-card.faction-beauxbatons {
 }
 
 .hc-top-art-25d {
-  height: 68px;
+  height: 62px;
   width: 100%;
   padding: 2px 3px 0;
   position: relative;

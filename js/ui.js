@@ -655,12 +655,13 @@
     const closeBtn = `<button class="inspect-close-btn" title="关闭">✕</button>`;
     if (item.kind === 'hq') {
       const meta = window.GAME_DATA.FACTION_META[item.faction];
+      const sideLabel = item.owner === 'player' ? '我方学院' : '敌方学院';
       box.innerHTML = `
         ${closeBtn}
         <img class="inspect-card-art" src="${meta.hqImage}" alt="${item.name}" style="height:132px;" />
         <div class="inspect-title">${item.name}</div>
-        <div class="inspect-sub">${meta.enName}</div>
-        <div class="inspect-stats"><span class="pill">生命 ${item.hp}/${item.maxHp}</span></div>
+        <div class="inspect-sub">${sideLabel} · ${meta.enName}</div>
+        <div class="inspect-stats"><span class="pill" style="background:rgba(192,57,43,0.45);border-color:#ff8a80;color:#fff;font-weight:800;">❤️ 当前血量 ${item.hp} / ${item.maxHp}</span></div>
         <div class="inspect-desc">${meta.hqDesc}<br/><br/>紧挨本学院的空位可直接部署人物。</div>
       `;
       return;
@@ -763,7 +764,15 @@
       return;
     }
 
-    if (engine.phase !== 'playing' || engine.activeSide !== 'player') return;
+    if (engine.phase !== 'playing' || engine.activeSide !== 'player') {
+      const inspectCell = engine.board[r][c];
+      if (inspectCell && (inspectCell.kind === 'hq' || inspectCell.kind === 'unit')) {
+        renderInspector(inspectCell);
+      } else {
+        hideInspector();
+      }
+      return;
+    }
 
     // 2. Beast Taming retreat target click
     if (beastTameMode && selectedUnit) {
@@ -838,10 +847,13 @@
       }
     }
 
-    // 5. Select a friendly board unit
+    // 5. Select a friendly board unit, or inspect HQ / enemy unit on tap (crucial for iPad/touch!)
     const cell = engine.board[r][c];
     if (cell && cell.kind === 'unit' && cell.owner === 'player') {
       selectedUnit = cell;
+      renderInspector(cell);
+    } else if (cell && (cell.kind === 'hq' || cell.kind === 'unit')) {
+      selectedUnit = null;
       renderInspector(cell);
     } else {
       selectedUnit = null;
