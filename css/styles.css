@@ -734,9 +734,12 @@ body {
 }
 
 /* ==================== BOARD UNIT & HQ CARDS ==================== */
+/* Clean vertical 3:4 portrait card proportions on board (height > width) */
 .board-card {
-  width: 95%;
-  height: 95%;
+  height: 98%;
+  width: auto;
+  aspect-ratio: 3 / 4;
+  max-width: 94%;
   border-radius: 8px;
   overflow: hidden;
   display: flex;
@@ -1398,30 +1401,9 @@ body.mode-3d .board-cell {
 .unit-pedestal { display: none; }
 .card-edge { display: none; }
 
-/* Visible 3D Rotating Magic Rune Circle surrounding the unit on the board floor */
+/* Removed dashed pedestal ring per user preference for clean look */
 body.mode-3d .unit-pedestal {
-  display: block;
-  position: absolute;
-  width: 114%;
-  height: 114%;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 224, 120, 0.22) 35%, rgba(255, 200, 70, 0.45) 68%, transparent 74%);
-  border: 2.5px dashed #ffd86b;
-  transform: translateZ(2px);
-  box-shadow: 0 0 18px rgba(255, 215, 100, 0.7), inset 0 0 14px rgba(255, 224, 120, 0.45);
-  pointer-events: none;
-  animation: pedestalSpin3D 6s linear infinite;
-}
-
-@keyframes pedestalSpin3D {
-  0%   { transform: translateZ(2px) rotateZ(0deg); }
-  100% { transform: translateZ(2px) rotateZ(360deg); }
-}
-
-body.mode-3d .faction-beauxbatons .unit-pedestal {
-  background: radial-gradient(circle, rgba(130, 210, 255, 0.24) 35%, rgba(95, 190, 255, 0.48) 68%, transparent 74%);
-  border-color: #8fd4ff;
-  box-shadow: 0 0 18px rgba(110, 200, 255, 0.78), inset 0 0 14px rgba(155, 225, 255, 0.5);
+  display: none !important;
 }
 
 /* Bold 3D Guard Energy Shield Barrier + Floating Shield Crest in front of Guard units */
@@ -1454,10 +1436,12 @@ body.mode-3d .guard-unit .guard-shield-3d::after {
   50%      { opacity: 1; transform: translateZ(22px) scale(1.04); }
 }
 
-/* Standing Card Frame stays steady & embossed; ONLY the character inside moves in 2.5D! */
+/* Standing Card Frame stays steady, embossed & vertical 3:4 portrait ratio (height > width)! */
 body.mode-3d .board-card {
-  width: 96%;
-  height: 102%;
+  height: 108%;
+  width: auto;
+  aspect-ratio: 3 / 4;
+  max-width: 92%;
   transform: translateZ(14px) rotateX(-20deg);
   transform-origin: center bottom;
   transform-style: preserve-3d;
@@ -1616,9 +1600,9 @@ body.mode-3d .board-card.faction-beauxbatons {
   100% { opacity: 0.95; }
 }
 
-/* Board card portrait container sizing */
+/* Board card portrait container sizing (tall arched window for 3:4 portrait card) */
 .board-card-art-25d {
-  height: 58%;
+  height: 64%;
   width: 100%;
   padding: 2px 3px 0;
 }
