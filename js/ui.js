@@ -11,15 +11,20 @@
   let beastTameMode = false;
   const activeCellAnims = new Map(); // "r,c" -> { cls, until }
 
-  function triggerCellAnim(r, c, cls, durationMs = 680) {
+  function triggerCellAnim(r, c, cls, durationMs = 850) {
     const key = `${r},${c}`;
+    const existing = activeCellAnims.get(key);
+    // Do NOT let counterattack hit recoil immediately overwrite an active attack lunge!
+    if (existing && Date.now() < existing.until && existing.cls.startsWith('anim-attack-') && cls === 'anim-hit-3d') {
+      return;
+    }
     activeCellAnims.set(key, { cls, until: Date.now() + durationMs });
     setTimeout(() => {
       const cur = activeCellAnims.get(key);
       if (cur && cur.cls === cls && Date.now() >= cur.until - 30) {
         activeCellAnims.delete(key);
       }
-    }, durationMs + 50);
+    }, durationMs + 60);
   }
 
   const $ = id => document.getElementById(id);
@@ -137,12 +142,12 @@
       sfx.playDeploy(payload.unit);
       sfx.speakQuote(payload.unit);
       showQuoteToast(payload.unit);
-      triggerCellAnim(payload.unit.row, payload.unit.col, 'anim-deploy-3d', 700);
+      triggerCellAnim(payload.unit.row, payload.unit.col, 'anim-deploy-3d', 880);
     } else if (type === 'move' || type === 'beastTame') {
       sfx.playMove();
       if (payload.fromRow !== undefined && payload.toRow !== undefined) {
         drawBeam(payload.fromRow, payload.fromCol, payload.toRow, payload.toCol, payload.unit.owner, true);
-        triggerCellAnim(payload.toRow, payload.toCol, 'anim-move-3d', 500);
+        triggerCellAnim(payload.toRow, payload.toCol, 'anim-move-3d', 660);
       }
     } else if (type === 'spell') {
       sfx.playSpell();
@@ -150,26 +155,27 @@
     } else if (type === 'illusion') {
       sfx.playIllusion();
       spawnFloatText(payload.unit.row, payload.unit.col, '🔮 幻术窃取!', 'buff');
-      triggerCellAnim(payload.unit.row, payload.unit.col, 'anim-buff-3d', 680);
+      triggerCellAnim(payload.unit.row, payload.unit.col, 'anim-buff-3d', 880);
     } else if (type === 'counterPlaced' || type === 'counterTriggered') {
       sfx.playCounter();
     } else if (type === 'attackAnim') {
       sfx.playAttack();
       drawBeam(payload.fromRow, payload.fromCol, payload.toRow, payload.toCol, payload.owner, false);
-      triggerCellAnim(payload.fromRow, payload.fromCol, 'anim-attack-3d', 540);
+      const lungeCls = payload.toRow <= payload.fromRow ? 'anim-attack-up-3d' : 'anim-attack-down-3d';
+      triggerCellAnim(payload.fromRow, payload.fromCol, lungeCls, 750);
     } else if (type === 'death') {
       sfx.playDeath();
     } else if (type === 'damage') {
       const targetCell = engine.board[payload.row] && engine.board[payload.row][payload.col];
       const isHQ = targetCell && targetCell.kind === 'hq';
       sfx.playHit(payload.amount, isHQ);
-      triggerCellAnim(payload.row, payload.col, 'anim-hit-3d', 500);
+      triggerCellAnim(payload.row, payload.col, 'anim-hit-3d', 660);
       spawnFloatText(payload.row, payload.col, `-${payload.amount}`, 'dmg');
     } else if (type === 'heal') {
-      triggerCellAnim(payload.row, payload.col, 'anim-buff-3d', 650);
+      triggerCellAnim(payload.row, payload.col, 'anim-buff-3d', 860);
       spawnFloatText(payload.row, payload.col, `+${payload.amount}`, 'heal');
     } else if (type === 'buff') {
-      triggerCellAnim(payload.row, payload.col, 'anim-buff-3d', 650);
+      triggerCellAnim(payload.row, payload.col, 'anim-buff-3d', 860);
       spawnFloatText(payload.row, payload.col, payload.text, 'buff');
     } else if (type === 'gameover') {
       showGameOver(payload.winner);

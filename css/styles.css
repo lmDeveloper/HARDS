@@ -77,8 +77,8 @@ body {
 .hud-actions-mobile { display: none; }
 
 /* ==================== MOBILE & TABLET ADAPTIVE LAYOUTS ==================== */
-/* Compact single-row top bar + floating dropdown menu on phones & narrow screens */
-@media (max-width: 960px), (max-height: 540px) {
+/* Compact single-row top bar + floating dropdown menu ONLY on small phones (<=680px or <=460px height) */
+@media (max-width: 680px), (max-height: 460px) {
   .hud-actions-mobile {
     display: flex;
     align-items: center;
@@ -1398,77 +1398,86 @@ body.mode-3d .board-cell {
 .unit-pedestal { display: none; }
 .card-edge { display: none; }
 
-/* Centered circular glowing magic aura ring on the board floor */
+/* Visible 3D Rotating Magic Rune Circle surrounding the unit on the board floor */
 body.mode-3d .unit-pedestal {
   display: block;
   position: absolute;
-  width: 66%;
-  aspect-ratio: 1 / 1;
+  width: 114%;
+  height: 114%;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 224, 120, 0.4) 0%, transparent 72%);
-  border: 2px dashed rgba(245, 207, 110, 0.78);
-  transform: translateZ(1px);
-  box-shadow: 0 0 14px rgba(255, 215, 100, 0.4);
+  background: radial-gradient(circle, rgba(255, 224, 120, 0.22) 35%, rgba(255, 200, 70, 0.45) 68%, transparent 74%);
+  border: 2.5px dashed #ffd86b;
+  transform: translateZ(2px);
+  box-shadow: 0 0 18px rgba(255, 215, 100, 0.7), inset 0 0 14px rgba(255, 224, 120, 0.45);
   pointer-events: none;
-  animation: pedestalSpin3D 10s linear infinite;
+  animation: pedestalSpin3D 6s linear infinite;
 }
 
 @keyframes pedestalSpin3D {
-  0%   { transform: translateZ(1px) rotateZ(0deg); }
-  100% { transform: translateZ(1px) rotateZ(360deg); }
+  0%   { transform: translateZ(2px) rotateZ(0deg); }
+  100% { transform: translateZ(2px) rotateZ(360deg); }
 }
 
 body.mode-3d .faction-beauxbatons .unit-pedestal {
-  background: radial-gradient(circle, rgba(145, 215, 255, 0.45) 0%, transparent 72%);
-  border-color: rgba(154, 212, 255, 0.85);
-  box-shadow: 0 0 14px rgba(130, 205, 255, 0.5);
+  background: radial-gradient(circle, rgba(130, 210, 255, 0.24) 35%, rgba(95, 190, 255, 0.48) 68%, transparent 74%);
+  border-color: #8fd4ff;
+  box-shadow: 0 0 18px rgba(110, 200, 255, 0.78), inset 0 0 14px rgba(155, 225, 255, 0.5);
 }
 
-/* 3D Guard Energy Shield Wall in front of Guard units */
+/* Bold 3D Guard Energy Shield Barrier + Floating Shield Crest in front of Guard units */
 .guard-shield-3d { display: none; }
 
 body.mode-3d .guard-unit .guard-shield-3d {
-  display: block;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
   position: absolute;
-  inset: -4px;
-  border-radius: 10px;
-  border: 2px solid rgba(120, 220, 255, 0.88);
-  background: linear-gradient(135deg, rgba(120, 220, 255, 0.18), transparent 55%, rgba(255, 232, 150, 0.18));
-  transform: translateZ(10px);
-  box-shadow: 0 0 14px rgba(120, 220, 255, 0.65);
+  inset: -6px;
+  border-radius: 12px;
+  border: 3px solid #5cd6ff;
+  background: linear-gradient(145deg, rgba(92, 214, 255, 0.3), rgba(255, 255, 255, 0.05) 50%, rgba(92, 214, 255, 0.26));
+  transform: translateZ(16px);
+  box-shadow: 0 0 22px rgba(72, 200, 255, 0.85), inset 0 0 16px rgba(150, 235, 255, 0.55);
   pointer-events: none;
-  animation: shieldPulse3D 2.2s ease-in-out infinite;
+  animation: shieldPulse3D 1.9s ease-in-out infinite;
+}
+
+body.mode-3d .guard-unit .guard-shield-3d::after {
+  content: '🛡️';
+  margin-top: -12px;
+  font-size: 0.95rem;
+  filter: drop-shadow(0 0 8px #5cd6ff);
 }
 
 @keyframes shieldPulse3D {
-  0%, 100% { opacity: 0.5; transform: translateZ(9px) scale(1); }
-  50%      { opacity: 0.92; transform: translateZ(14px) scale(1.03); }
+  0%, 100% { opacity: 0.65; transform: translateZ(14px) scale(1); }
+  50%      { opacity: 1; transform: translateZ(22px) scale(1.04); }
 }
 
-/* Standing 3D Solid Card Prism (ALWAYS front-facing & crisp!) */
+/* Standing 3D Solid Card Prism with clearly visible 3D Breathing & Sway! */
 body.mode-3d .board-card {
   width: 96%;
   height: 102%;
-  transform: translateZ(16px) rotateX(-22deg);
+  transform: translateZ(18px) rotateX(-24deg);
   transform-origin: center bottom;
   transform-style: preserve-3d;
   overflow: visible;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   box-shadow:
     0 6px 0 #7a551c,
-    0 16px 22px rgba(0, 0, 0, 0.78);
-  animation: unitIdle3D 3.4s ease-in-out infinite;
+    0 18px 24px rgba(0, 0, 0, 0.78);
+  animation: unitIdle3D 2.6s ease-in-out infinite;
 }
 
 body.mode-3d .board-card.faction-beauxbatons {
   box-shadow:
     0 6px 0 #316491,
-    0 16px 22px rgba(0, 0, 0, 0.75);
+    0 18px 24px rgba(0, 0, 0, 0.75);
 }
 
 @keyframes unitIdle3D {
-  0%, 100% { transform: translateZ(14px) rotateX(-22deg) rotateY(-5deg); }
-  50%      { transform: translateZ(22px) rotateX(-25deg) rotateY(5deg); }
+  0%, 100% { transform: translateZ(14px) rotateX(-22deg) rotateY(-11deg); }
+  50%      { transform: translateZ(28px) rotateX(-28deg) rotateY(11deg); }
 }
 
 body.mode-3d .board-card .card-face-front {
@@ -1546,59 +1555,72 @@ body.mode-3d .board-card.flying-unit {
   50%      { transform: translateZ(38px) rotateX(-26deg) rotateY(6deg); }
 }
 
-/* 3D Behavioral Action Animations (Deploy / Attack / Hit / Move / Buff) */
+/* 3D Behavioral Action Animations (Dramatic & Unmistakable!) */
 body.mode-3d .board-card.anim-deploy-3d {
-  animation: deployDrop3D 0.68s cubic-bezier(0.22, 1.25, 0.36, 1) forwards !important;
+  animation: deployDrop3D 0.85s cubic-bezier(0.2, 1.25, 0.35, 1) forwards !important;
 }
 
 @keyframes deployDrop3D {
-  0%   { opacity: 0; transform: translateZ(120px) rotateX(-10deg) rotateY(180deg) scale(1.22); }
-  70%  { opacity: 1; transform: translateZ(8px) rotateX(-28deg) rotateY(-6deg) scale(0.95); }
-  100% { opacity: 1; transform: translateZ(16px) rotateX(-22deg) rotateY(0deg) scale(1); }
+  0%   { opacity: 0; transform: translateZ(180px) translateY(-60px) rotateX(-12deg) rotateY(360deg) scale(1.38); box-shadow: 0 0 36px #ffe066; }
+  68%  { opacity: 1; transform: translateZ(6px) translateY(4px) rotateX(-32deg) rotateY(-8deg) scale(0.92); }
+  100% { opacity: 1; transform: translateZ(18px) translateY(0) rotateX(-24deg) rotateY(0deg) scale(1); }
 }
 
-body.mode-3d .board-card.anim-attack-3d {
-  animation: attackLunge3D 0.52s cubic-bezier(0.25, 0.9, 0.3, 1.2) forwards !important;
+body.mode-3d .board-card.anim-attack-up-3d {
+  animation: attackLungeUp3D 0.72s cubic-bezier(0.22, 0.9, 0.3, 1.2) forwards !important;
+  z-index: 35;
 }
 
-@keyframes attackLunge3D {
-  0%   { transform: translateZ(16px) rotateX(-22deg) scale(1); }
-  22%  { transform: translateZ(26px) rotateX(-12deg) translateY(8px) scale(0.96); }
-  55%  { transform: translateZ(56px) rotateX(-40deg) translateY(-22px) scale(1.18); box-shadow: 0 34px 40px rgba(255, 110, 60, 0.8); }
-  100% { transform: translateZ(16px) rotateX(-22deg) scale(1); }
+@keyframes attackLungeUp3D {
+  0%   { transform: translateZ(18px) rotateX(-24deg) scale(1); }
+  20%  { transform: translateZ(34px) rotateX(-10deg) translateY(14px) scale(0.94); }
+  52%  { transform: translateZ(82px) rotateX(-48deg) translateY(-56px) scale(1.26); box-shadow: 0 38px 46px rgba(255, 100, 45, 0.9); }
+  100% { transform: translateZ(18px) rotateX(-24deg) scale(1); }
+}
+
+body.mode-3d .board-card.anim-attack-down-3d {
+  animation: attackLungeDown3D 0.72s cubic-bezier(0.22, 0.9, 0.3, 1.2) forwards !important;
+  z-index: 35;
+}
+
+@keyframes attackLungeDown3D {
+  0%   { transform: translateZ(18px) rotateX(-24deg) scale(1); }
+  20%  { transform: translateZ(34px) rotateX(-36deg) translateY(-14px) scale(0.94); }
+  52%  { transform: translateZ(82px) rotateX(-10deg) translateY(56px) scale(1.26); box-shadow: 0 38px 46px rgba(90, 195, 255, 0.9); }
+  100% { transform: translateZ(18px) rotateX(-24deg) scale(1); }
 }
 
 body.mode-3d .board-card.anim-hit-3d,
 body.mode-3d .hq-card.anim-hit-3d {
-  animation: hitRecoil3D 0.48s ease-out forwards !important;
+  animation: hitRecoil3D 0.62s ease-out forwards !important;
 }
 
 @keyframes hitRecoil3D {
-  0%   { transform: translateZ(16px) rotateX(-22deg); }
-  20%  { transform: translateZ(10px) rotateX(-4deg) rotateY(-18deg) scale(0.94); filter: brightness(1.6) saturate(1.8); }
-  45%  { transform: translateZ(22px) rotateX(-12deg) rotateY(16deg); }
-  70%  { transform: translateZ(14px) rotateX(-18deg) rotateY(-8deg); }
-  100% { transform: translateZ(16px) rotateX(-22deg) rotateY(0deg); filter: none; }
+  0%   { transform: translateZ(18px) rotateX(-24deg); }
+  18%  { transform: translateZ(4px) rotateX(6deg) rotateY(-24deg) scale(0.9); box-shadow: 0 0 34px #ff3b3b; }
+  42%  { transform: translateZ(26px) rotateX(-8deg) rotateY(22deg) scale(1.04); box-shadow: 0 0 28px #ff3b3b; }
+  68%  { transform: translateZ(12px) rotateX(-18deg) rotateY(-12deg); }
+  100% { transform: translateZ(18px) rotateX(-24deg) rotateY(0deg); }
 }
 
 body.mode-3d .board-card.anim-move-3d {
-  animation: moveHop3D 0.46s ease-out forwards !important;
+  animation: moveHop3D 0.62s ease-out forwards !important;
 }
 
 @keyframes moveHop3D {
-  0%   { transform: translateZ(10px) rotateX(-18deg) scale(0.92); }
-  45%  { transform: translateZ(48px) rotateX(-32deg) scale(1.1); }
-  100% { transform: translateZ(16px) rotateX(-22deg) scale(1); }
+  0%   { transform: translateZ(8px) rotateX(-16deg) scale(0.9); }
+  48%  { transform: translateZ(78px) rotateX(-36deg) scale(1.2); box-shadow: 0 36px 40px rgba(90, 200, 250, 0.75); }
+  100% { transform: translateZ(18px) rotateX(-24deg) scale(1); }
 }
 
 body.mode-3d .board-card.anim-buff-3d {
-  animation: buffAscend3D 0.65s ease-out forwards !important;
+  animation: buffAscend3D 0.85s ease-out forwards !important;
 }
 
 @keyframes buffAscend3D {
-  0%   { transform: translateZ(16px) rotateX(-22deg) rotateY(0deg); }
-  50%  { transform: translateZ(48px) rotateX(-28deg) rotateY(180deg) scale(1.12); box-shadow: 0 0 28px #ffe066; }
-  100% { transform: translateZ(16px) rotateX(-22deg) rotateY(360deg) scale(1); }
+  0%   { transform: translateZ(18px) rotateX(-24deg) rotateY(0deg); }
+  50%  { transform: translateZ(72px) rotateX(-30deg) rotateY(180deg) scale(1.2); box-shadow: 0 0 36px #ffe066; }
+  100% { transform: translateZ(18px) rotateX(-24deg) rotateY(360deg) scale(1); }
 }
 
 /* ---------- 2. MAJESTIC STANDING 3D SACRED CASTLE MONUMENT (SCHOOL HQ) ---------- */

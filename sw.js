@@ -1,5 +1,5 @@
 // Service Worker for Offline Android Phone & Tablet PWA Play
-const CACHE_NAME = 'wizard-duel-v4';
+const CACHE_NAME = 'wizard-duel-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
