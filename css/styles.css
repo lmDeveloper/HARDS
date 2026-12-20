@@ -496,6 +496,7 @@ body {
 .board-stage {
   position: relative;
   z-index: 5;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1518,14 +1519,13 @@ body.mode-3d .board-card.faction-beauxbatons {
   background-image: url('../assets/arch_bg_beauxbatons.jpg');
 }
 
-/* Layer 1 (Mid-back Z): Soft Drifting Magic Clouds & Starlight Glow */
+/* Layer 1 (Mid-back Z): Soft Drifting Magic Clouds & Starlight Glow (no mix-blend-mode to avoid Safari 3D tile flicker!) */
 .p25d-mist {
   position: absolute;
   inset: -10%;
   background:
-    radial-gradient(circle at 24% 28%, rgba(255, 235, 165, 0.45), transparent 36%),
-    radial-gradient(circle at 78% 68%, rgba(165, 220, 255, 0.35), transparent 40%);
-  mix-blend-mode: screen;
+    radial-gradient(circle at 24% 28%, rgba(255, 235, 165, 0.32), transparent 36%),
+    radial-gradient(circle at 78% 68%, rgba(165, 220, 255, 0.26), transparent 40%);
   transform: translate(calc(var(--px) * -3px), calc(var(--py) * -2px));
   animation: p25dMistDrift 5s ease-in-out infinite alternate;
   pointer-events: none;
@@ -1878,6 +1878,28 @@ body.mode-3d .hq-card.faction-beauxbatons {
 @keyframes castleAura3D {
   0%, 100% { transform: translateZ(20px) rotateX(-24deg); }
   50%      { transform: translateZ(27px) rotateX(-26deg); }
+}
+
+/* On iPad/touch WebKit, disable continuous idle translateZ/rotateX oscillation & background twinkle
+   inside preserve-3d so Safari Metal GPU never re-splits/flickers board tiles when idle */
+@media (hover: none) {
+  #game-screen::after {
+    animation: none;
+    opacity: 0.55;
+  }
+  body.mode-3d .hq-card {
+    animation: none;
+    transform: translateZ(22px) rotateX(-24deg);
+  }
+  body.mode-3d .board-card.flying-unit {
+    animation: none;
+    transform: translateZ(28px) rotateX(-22deg);
+  }
+  body.mode-3d .guard-unit .guard-shield-3d {
+    animation: none;
+    opacity: 0.88;
+    transform: translateZ(16px);
+  }
 }
 
 body.mode-3d .hq-card > .hq-castle-art {

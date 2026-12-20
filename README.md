@@ -74,6 +74,8 @@ python3 server.py
    - **根因**：在 `rotateX(26deg)` + `transform-style: preserve-3d` 的棋盘上，如果所有空格也开启 `preserve-3d`，或卡内 2.5D 图层使用负 Z 偏移（如 `translateZ(-20px)`）与 `rotateY` 摆动，WebKit Metal 合成器在城堡/人物动画每帧重绘时会重新做 BSP 深度排序，导致紧邻的空格（尤其是靠近镜头的我方前线）出现半灰裁切或偶发闪烁。
    - **解法**：
      - 仅在真正有单位/学院的格子（`.board-cell.has-entity`）启用 `transform-style: preserve-3d`，**所有空格保持 `transform-style: flat; transform: none;`** 直接贴合棋盘底板渲染；
+     - 为 `.board-stage` 增加 `isolation: isolate` 隔离 3D 渲染上下文，避免倾斜棋盘上半区（`-Z`）与背景星尘层 `#game-screen::after` 交错；
+     - 移除 3D 容器内的 `mix-blend-mode: screen`（WebKit Metal 瓦片混合已知闪烁源），并在 `@media (hover: none)` 触屏端停止城堡/飞行/护盾的闲置 `translateZ`/`rotateX` 无限抖动（保留全部出场、移动、攻击、受击、强化 3D 行为动画）；
      - 卡内 2.5D 视差舞台 `.p25d-stage` 使用 `isolation: isolate` + 纯 2D `translate()` 位移，人物呼吸动画改用 2D `translateY / scale / rotate`，不穿透 `Z < 0`。
 
 2. **iPad 点击人物攻击需要点多次才能生效（Safari 首次点击被 `:hover` 吞掉）**
