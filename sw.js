@@ -1,5 +1,5 @@
 // Service Worker for HARDS: Network-First for HTML/CSS/JS (instant updates!), Cache-First for static images
-const CACHE_NAME = 'wizard-duel-v16';
+const CACHE_NAME = 'wizard-duel-v17';
 const CORE_ASSETS = [
   './',
   './index.html',

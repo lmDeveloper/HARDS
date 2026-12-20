@@ -553,7 +553,7 @@ body {
   grid-template-rows: repeat(4, minmax(0, 1fr));
   gap: 5px;
   padding: 6px 8px 6px 5px;
-  background: rgba(24, 16, 12, 0.56);
+  background: rgba(24, 16, 12, 0.42);
   border: 2.5px solid var(--accent);
   border-radius: 16px;
   box-shadow: 0 0 28px var(--accent-soft), 0 12px 34px rgba(0, 0, 0, 0.65), inset 0 0 22px rgba(255, 224, 140, 0.14);
