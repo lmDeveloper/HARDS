@@ -1,5 +1,5 @@
-// Service Worker for Offline Android Phone & Tablet PWA Play
-const CACHE_NAME = 'wizard-duel-v10';
+// Service Worker for HARDS: Network-First for HTML/CSS/JS (instant updates!), Cache-First for static media
+const CACHE_NAME = 'wizard-duel-v11';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -12,15 +12,7 @@ const CORE_ASSETS = [
   './js/net.js',
   './js/ui.js',
   './assets/icon-192.png',
-  './assets/icon-512.png',
-  './assets/bg_hogwarts.jpg',
-  './assets/bg_beauxbatons.jpg',
-  './assets/cardback_hogwarts.jpg',
-  './assets/cardback_beauxbatons.jpg',
-  './assets/cardbg_hogwarts.jpg',
-  './assets/cardbg_beauxbatons.jpg',
-  './assets/hq_hogwarts.jpg',
-  './assets/hq_beauxbatons.jpg'
+  './assets/icon-512.png'
 ];
 
 self.addEventListener('install', event => {
@@ -39,16 +31,37 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
-  event.respondWith(
-    caches.match(event.request).then(cached => {
-      if (cached) return cached;
-      return fetch(event.request).then(resp => {
+  const url = new URL(event.request.url);
+  const isCodeOrHtml = event.request.mode === 'navigate' ||
+    url.pathname.endsWith('/') ||
+    url.pathname.endsWith('.html') ||
+    url.pathname.endsWith('.css') ||
+    url.pathname.endsWith('.js');
+
+  if (isCodeOrHtml) {
+    // Network-First: always get the latest HTML/CSS/JS when online, fall back to cache offline
+    event.respondWith(
+      fetch(event.request).then(resp => {
         if (resp && resp.status === 200) {
           const clone = resp.clone();
           caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
         }
         return resp;
-      }).catch(() => cached);
-    })
-  );
+      }).catch(() => caches.match(event.request))
+    );
+  } else {
+    // Cache-First for heavy static images & audio
+    event.respondWith(
+      caches.match(event.request).then(cached => {
+        if (cached) return cached;
+        return fetch(event.request).then(resp => {
+          if (resp && resp.status === 200) {
+            const clone = resp.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
+          }
+          return resp;
+        }).catch(() => cached);
+      })
+    );
+  }
 });
