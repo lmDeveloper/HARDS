@@ -1600,6 +1600,63 @@ body.mode-3d .board-card.faction-beauxbatons {
   100% { opacity: 0.95; }
 }
 
+/* ==================== 2.5D SPELL & COUNTERMEASURE CARD ARTWORK (MATCHES CHARACTER CARDS!) ==================== */
+.p25d-spell-rune {
+  position: absolute;
+  width: 78%;
+  aspect-ratio: 1 / 1;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) translateZ(4px);
+  border: 2px dashed var(--spell-color, #ffd54f);
+  background: radial-gradient(circle, var(--spell-glow, rgba(255, 213, 79, 0.42)) 0%, transparent 70%);
+  box-shadow: 0 0 22px var(--spell-glow, rgba(255, 213, 79, 0.55)), inset 0 0 18px var(--spell-glow, rgba(255, 213, 79, 0.35));
+  pointer-events: none;
+  animation: spellRuneIdle 14s linear infinite;
+}
+
+@keyframes spellRuneIdle {
+  0%   { transform: translate(-50%, -50%) translateZ(4px) rotate(0deg); }
+  100% { transform: translate(-50%, -50%) translateZ(4px) rotate(360deg); }
+}
+
+.p25d-spell-emblem-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  transform: translate3d(calc(var(--px) * 10px), calc(var(--py) * 7px), 18px)
+             rotateY(calc(var(--px) * 15deg))
+             rotateX(calc(var(--py) * -12deg));
+  transition: transform 0.12s ease-out;
+  pointer-events: none;
+}
+
+.p25d-spell-emblem {
+  font-size: 3.4rem;
+  line-height: 1;
+  filter:
+    drop-shadow(0 8px 10px rgba(0, 0, 0, 0.8))
+    drop-shadow(0 0 16px var(--spell-color, #ffd54f));
+  animation: spellEmblemFloat 3s ease-in-out infinite;
+}
+
+.hc-top-art-25d .p25d-spell-emblem {
+  font-size: 2.2rem;
+}
+
+.inspect-art-25d .p25d-spell-emblem {
+  font-size: 4rem;
+}
+
+@keyframes spellEmblemFloat {
+  0%, 100% { transform: translateY(2px) scale(0.98) rotateY(-8deg); }
+  50%      { transform: translateY(-5px) scale(1.07) rotateY(8deg); }
+}
+
 /* Board card portrait container sizing (tall arched window for 3:4 portrait card) */
 .board-card-art-25d {
   height: 64%;

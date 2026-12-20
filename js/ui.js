@@ -379,6 +379,40 @@
     return '';
   }
 
+  function getSpellTheme(card) {
+    if (card.type === 'counter' || card.kind === 'counter') {
+      return { color: '#74d0ff', glow: 'rgba(116, 208, 255, 0.5)' };
+    }
+    const t = card.effect ? card.effect.type : '';
+    if (t.includes('damage')) return { color: '#ff6b57', glow: 'rgba(255, 92, 72, 0.52)' };
+    if (t.includes('heal')) return { color: '#5ee28a', glow: 'rgba(94, 226, 138, 0.5)' };
+    if (t.includes('charm') || t.includes('debuff')) return { color: '#df8cff', glow: 'rgba(215, 130, 255, 0.5)' };
+    if (t.includes('aoe')) return { color: '#9ee4ff', glow: 'rgba(130, 220, 255, 0.55)' };
+    return card.faction === 'beauxbatons'
+      ? { color: '#8fd4ff', glow: 'rgba(130, 205, 255, 0.5)' }
+      : { color: '#ffd86b', glow: 'rgba(255, 212, 95, 0.52)' };
+  }
+
+  function render25DSpellHTML(card, arched = true) {
+    const theme = getSpellTheme(card);
+    return `
+      <div class="p25d-stage faction-${card.faction} ${arched ? 'arched' : ''}" style="--spell-color:${theme.color};--spell-glow:${theme.glow};">
+        <div class="p25d-bg"></div>
+        <div class="p25d-mist"></div>
+        <div class="p25d-spell-rune"></div>
+        <div class="p25d-spell-emblem-wrap">
+          <span class="p25d-spell-emblem">${card.icon || '✨'}</span>
+        </div>
+        <div class="p25d-fg-fx">
+          <span class="p25d-bubble b1"></span>
+          <span class="p25d-bubble b2"></span>
+          <span class="p25d-bubble b3"></span>
+          <span class="p25d-sparkle"></span>
+        </div>
+      </div>
+    `;
+  }
+
   function render25DPortraitHTML(item, arched = true) {
     const cutoutSrc = getCutoutSrc(item);
     return `
@@ -556,7 +590,7 @@
 
       const topArt = card.type === 'unit'
         ? `<div class="hc-top-art-25d">${render25DPortraitHTML(card, true)}</div>`
-        : `<div class="hc-top-art"><div class="hc-spell-icon">${card.icon || '✨'}</div></div>`;
+        : `<div class="hc-top-art-25d">${render25DSpellHTML(card, true)}</div>`;
 
       const opBadge = card.type === 'unit' ? `<span class="hc-op" title="行动费 ${card.opCost}">${card.opCost}</span>` : '';
 
@@ -630,7 +664,7 @@
     const isUnit = item.type === 'unit' || item.kind === 'unit';
     const artHtml = isUnit
       ? `<div class="inspect-art-25d">${render25DPortraitHTML(item, true)}</div>`
-      : `<div class="hc-spell-icon" style="height:88px;border-radius:8px;margin-bottom:8px;font-size:2.5rem;">${item.icon || '✨'}</div>`;
+      : `<div class="inspect-art-25d">${render25DSpellHTML(item, true)}</div>`;
 
     const statsHtml = isUnit
       ? `<span class="pill">部署 ${item.cost}费</span>
@@ -940,8 +974,8 @@
       const sideLabel = g.owner === 'player' ? '我方' : '敌方(AI)';
       const kindLabel = g.kind === 'unit' ? '人物退场' : (g.kind === 'order' ? '指令已用' : '反制触发');
       const art = g.kind === 'unit'
-        ? `<img class="codex-card-art" src="${g.portrait}" alt="${g.name}" />`
-        : `<div class="hc-spell-icon" style="height:76px;font-size:2rem;">${g.icon || '✨'}</div>`;
+        ? `<div class="codex-art-25d">${render25DPortraitHTML(g, true)}</div>`
+        : `<div class="codex-art-25d">${render25DSpellHTML(g, true)}</div>`;
       return `
         <div class="codex-card ${isBB ? 'bb' : ''}">
           ${art}
@@ -976,7 +1010,7 @@
           const isUnit = c.type === 'unit';
           const art = isUnit
             ? `<div class="codex-art-25d">${render25DPortraitHTML(c, true)}</div>`
-            : `<div class="hc-spell-icon" style="height:76px;font-size:2rem;">${c.icon || '✨'}</div>`;
+            : `<div class="codex-art-25d">${render25DSpellHTML(c, true)}</div>`;
           const stats = isUnit
             ? `<span>部署${c.cost} / 行动${c.opCost} · 射程${c.range}</span><span>⚔️${c.atk} ❤️${c.hp}</span>`
             : `<span>魔力 ${c.cost}费</span><span>×${c.copies || 1}张</span>`;
