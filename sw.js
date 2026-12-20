@@ -1,5 +1,5 @@
-// Service Worker for HARDS: Network-First for HTML/CSS/JS (instant updates!), Cache-First for static media
-const CACHE_NAME = 'wizard-duel-v13';
+// Service Worker for HARDS: Network-First for HTML/CSS/JS (instant updates!), Cache-First for static images
+const CACHE_NAME = 'wizard-duel-v14';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -32,6 +32,18 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
+
+  // CRITICAL for iOS/iPadOS Safari: never intercept Range requests or streaming audio (.m4a/.mp3),
+  // otherwise Safari rejects non-206 SW responses and BGM / voice audio goes completely silent!
+  if (
+    event.request.headers.has('range') ||
+    url.pathname.endsWith('.m4a') ||
+    url.pathname.endsWith('.mp3') ||
+    url.pathname.endsWith('.wav')
+  ) {
+    return;
+  }
+
   const isCodeOrHtml = event.request.mode === 'navigate' ||
     url.pathname.endsWith('/') ||
     url.pathname.endsWith('.html') ||

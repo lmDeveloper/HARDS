@@ -14,6 +14,24 @@ class MagicSoundFX {
     this.bgmStep = 0;
     this.currentVoiceAudio = null;
     this.customBgmAudio = null;
+    this._bgmWanted = false;
+    this._unlockBound = false;
+  }
+
+  _bindGestureUnlock() {
+    if (this._unlockBound || typeof window === 'undefined') return;
+    this._unlockBound = true;
+    const tryResume = () => {
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      if (this._bgmWanted && this.enabled && this.bgmEnabled && this.customBgmAudio && this.customBgmAudio.paused) {
+        this.customBgmAudio.play().catch(() => {});
+      }
+    };
+    window.addEventListener('pointerdown', tryResume, { passive: true });
+    window.addEventListener('touchend', tryResume, { passive: true });
+    window.addEventListener('click', tryResume, { passive: true });
   }
 
   _ensureCtx() {
@@ -382,30 +400,40 @@ class MagicSoundFX {
     }
     const audio = new Audio(url);
     audio.loop = true;
+    audio.preload = 'auto';
+    audio.playsInline = true;
     audio.volume = 0.42;
     this.customBgmAudio = audio;
+    this._bgmWanted = true;
+    this._bindGestureUnlock();
     if (this.enabled && this.bgmEnabled) {
       audio.play().catch(() => {});
     }
   }
 
-  // ==================== 6. 游戏过程循环背景音乐（默认播放 Hedwig's Theme 原声 MP3） ====================
+  // ==================== 6. 游戏过程循环背景音乐（默认播放 Hedwig's Theme 原声） ====================
   startBGM(faction = 'hogwarts') {
     this.bgmFaction = faction;
-    this.stopBGM();
+    this._bgmWanted = true;
+    this._bindGestureUnlock();
     if (!this.enabled || !this.bgmEnabled) return;
 
     // Auto-load Hedwig's Theme BGM as the default looping game music
     if (!this.customBgmAudio) {
       const audio = new Audio('assets/bgm_hedwig.m4a');
       audio.loop = true;
+      audio.preload = 'auto';
+      audio.playsInline = true;
       audio.volume = 0.42;
       this.customBgmAudio = audio;
     }
-    this.customBgmAudio.play().catch(() => {});
+    if (this.customBgmAudio.paused) {
+      this.customBgmAudio.play().catch(() => {});
+    }
   }
 
   stopBGM() {
+    this._bgmWanted = false;
     if (this.bgmTimer) {
       clearInterval(this.bgmTimer);
       this.bgmTimer = null;
