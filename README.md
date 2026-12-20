@@ -63,3 +63,36 @@ python3 server.py
 # 电脑访问 http://localhost:8765
 # 同一 Wi-Fi 下手机/iPad 访问 http://<本机局域网IP>:8765
 ```
+
+---
+
+## 五、 iPad Safari & PWA 实测避坑与修复经验
+
+在 iPadOS Safari（WebKit/Metal 引擎）及 GitHub Pages HTTPS 环境下真机实测发现并根治了以下 5 类典型问题，留作后续开发参考：
+
+1. **3D 倾斜棋盘空格半灰闪烁 / 闲置掉帧闪烁（WebKit 3D BSP 深度排序冲突）**
+   - **根因**：在 `rotateX(26deg)` + `transform-style: preserve-3d` 的棋盘上，如果所有空格也开启 `preserve-3d`，或卡内 2.5D 图层使用负 Z 偏移（如 `translateZ(-20px)`）与 `rotateY` 摆动，WebKit Metal 合成器在城堡/人物动画每帧重绘时会重新做 BSP 深度排序，导致紧邻的空格（尤其是靠近镜头的我方前线）出现半灰裁切或偶发闪烁。
+   - **解法**：
+     - 仅在真正有单位/学院的格子（`.board-cell.has-entity`）启用 `transform-style: preserve-3d`，**所有空格保持 `transform-style: flat; transform: none;`** 直接贴合棋盘底板渲染；
+     - 卡内 2.5D 视差舞台 `.p25d-stage` 使用 `isolation: isolate` + 纯 2D `translate()` 位移，人物呼吸动画改用 2D `translateY / scale / rotate`，不穿透 `Z < 0`。
+
+2. **iPad 点击人物攻击需要点多次才能生效（Safari 首次点击被 `:hover` 吞掉）**
+   - **根因**：iPadOS Safari 检测到元素绑定了 `mouseenter` 或 `:hover` 改变了可见性/透明度（如弹出详情框或学院 `.hq-overlay`），会把**第一次点击当成“悬停预览”**并吞掉 `click` 事件；此外 3D 倾斜卡牌高度超过 `100%` 且未禁用指针事件时会盖住相邻格子的点击热区。
+   - **解法**：
+     - 仅在非触屏设备（`!isTouchDevice()`）绑定 `mouseenter`/`mouseleave` 悬浮预览；
+     - 所有 `:hover` 视觉样式包裹在 `@media (hover: hover) and (pointer: fine)` 中；
+     - `.board-cell` 加上 `touch-action: manipulation`，场上 3D 卡牌/城堡容器设为 `pointer-events: none` 且高度控制在 `98%`，让点击直接命中棋盘格、一触即发。
+
+3. **HTTPS（GitHub Pages）下 iPad 播放无过程音乐，而 HTTP 局域网正常**
+   - **根因**：Safari 仅在 HTTPS 下注册 Service Worker；播放 `.m4a`/`.mp3` 时 Safari 会发起 `Range: bytes=0-1` 分段请求，如果 `sw.js` 拦截音频并返回普通 `200` 缓存响应（非 `206 Partial Content`），Safari 会直接静音拒播。
+   - **解法**：
+     - 在 `sw.js` 的 `fetch` 监听最顶部直接放行所有 `Range` 请求及 `.m4a`/`.mp3`/`.wav` 音频文件，不走 SW 拦截；
+     - 在 `js/sound.js` 中为 BGM 加上 `preload="auto"`、`playsInline` 与全局触屏手势自动解锁重试，避免自动播放策略拦截。
+
+4. **触屏端点击学院无法查看血量与说明**
+   - **根因**：禁用触屏 `mouseenter` 后，`onBoardCellClick` 未对 `hq` 与非攻击态敌方单位调用 `renderInspector()`。
+   - **解法**：点击我方/敌方学院或敌方人物（未触发攻击/法术时，含敌方回合）直接弹出可自动收起的左侧详情框，醒目展示 `❤️ 当前血量 XX / 20` 与学院说明。
+
+5. **底部手牌顶部费用图标被裁切**
+   - **根因**：底部手牌栏高度（`148px`）扣除边框与内边距后小于手牌自身高度（`148px`），叠加 `overflow-x: auto` 会触发纵向裁切。
+   - **解法**：将 `#game-screen` 底行高度提高至 `168px`，手牌高度微调至 `140px`，并预留 `12px` 顶部内边距，确保普通态与选中上浮态均完整可见。
