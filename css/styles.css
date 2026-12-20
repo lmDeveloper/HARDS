@@ -1392,9 +1392,14 @@ body.mode-3d.theme-beauxbatons .board-grid {
 }
 
 body.mode-3d .board-cell {
-  transform-style: preserve-3d;
-  transform: translateZ(2px);
+  transform-style: flat;
+  transform: none;
   box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.45), inset 0 -1px 3px rgba(255, 240, 200, 0.22);
+}
+
+/* Only cells that actually hold a 3D unit/HQ create a 3D context — empty cells paint flat onto the board with ZERO WebKit Z-fighting! */
+body.mode-3d .board-cell.has-entity {
+  transform-style: preserve-3d;
 }
 
 /* ---------- 1. TRUE 3D STANDING CHARACTER CARD WITH ALIVE ANIMATIONS ---------- */
@@ -1563,8 +1568,8 @@ body.mode-3d .board-card.faction-beauxbatons {
 }
 
 @keyframes char25DAlive {
-  0%, 100% { transform: translateY(1px) scale(1.02, 1.0) rotateY(-8deg); }
-  50%      { transform: translateY(-4px) scale(1.04, 1.05) rotateY(8deg); }
+  0%, 100% { transform: translateY(1px) scale(1.02, 1.0) rotate(-1.2deg); }
+  50%      { transform: translateY(-4px) scale(1.04, 1.05) rotate(1.2deg); }
 }
 
 /* Layer 3 (Foreground Z): Iridescent Floating Bubbles & Golden Stardust Passing IN FRONT of the Character! */

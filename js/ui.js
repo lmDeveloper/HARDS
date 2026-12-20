@@ -324,6 +324,7 @@
 
         const entity = engine.board[r][c];
         if (entity) {
+          cellDiv.classList.add('has-entity');
           if (entity.kind === 'hq') {
             cellDiv.appendChild(createHQElement(entity));
           } else {
