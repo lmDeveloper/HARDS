@@ -1454,30 +1454,192 @@ body.mode-3d .guard-unit .guard-shield-3d::after {
   50%      { opacity: 1; transform: translateZ(22px) scale(1.04); }
 }
 
-/* Standing 3D Solid Card Prism with clearly visible 3D Breathing & Sway! */
+/* Standing Card Frame stays steady & embossed; ONLY the character inside moves in 2.5D! */
 body.mode-3d .board-card {
   width: 96%;
   height: 102%;
-  transform: translateZ(18px) rotateX(-24deg);
+  transform: translateZ(14px) rotateX(-20deg);
   transform-origin: center bottom;
   transform-style: preserve-3d;
   overflow: visible;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   box-shadow:
     0 6px 0 #7a551c,
-    0 18px 24px rgba(0, 0, 0, 0.78);
-  animation: unitIdle3D 2.6s ease-in-out infinite;
+    0 16px 22px rgba(0, 0, 0, 0.78);
 }
 
 body.mode-3d .board-card.faction-beauxbatons {
   box-shadow:
     0 6px 0 #316491,
-    0 18px 24px rgba(0, 0, 0, 0.75);
+    0 16px 22px rgba(0, 0, 0, 0.75);
 }
 
-@keyframes unitIdle3D {
-  0%, 100% { transform: translateZ(14px) rotateX(-22deg) rotateY(-11deg); }
-  50%      { transform: translateZ(28px) rotateX(-28deg) rotateY(11deg); }
+/* ==================== 5-LAYER 2.5D CHARACTER PORTRAIT STAGE (INSIDE CARD ONLY!) ==================== */
+.p25d-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  perspective: 420px;
+  transform-style: preserve-3d;
+  background: #141c30;
+  border-bottom: 2px solid #cfa048;
+  --px: 0;
+  --py: 0;
+}
+
+.p25d-stage.arched {
+  border-radius: 44% 44% 6px 6px / 24% 24% 6px 6px;
+  border: 2px solid #d8ac4e;
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.75), 0 1px 0 rgba(255, 238, 175, 0.65);
+}
+
+.p25d-stage.faction-beauxbatons.arched {
+  border-color: #9ed4fa;
+}
+
+/* Layer 0 (Deepest Z): Stained-Glass Starry Arch Window Backdrop */
+.p25d-bg {
+  position: absolute;
+  inset: -12%;
+  background-size: cover;
+  background-position: center 22%;
+  transform: translate3d(calc(var(--px) * -7px), calc(var(--py) * -5px), -20px) scale(1.16);
+  transition: transform 0.14s ease-out;
+  filter: brightness(0.92) contrast(1.06);
+}
+
+.p25d-stage.faction-hogwarts .p25d-bg {
+  background-image: url('../assets/arch_bg_hogwarts.jpg');
+}
+
+.p25d-stage.faction-beauxbatons .p25d-bg {
+  background-image: url('../assets/arch_bg_beauxbatons.jpg');
+}
+
+/* Layer 1 (Mid-back Z): Soft Drifting Magic Clouds & Starlight Glow */
+.p25d-mist {
+  position: absolute;
+  inset: -10%;
+  background:
+    radial-gradient(circle at 24% 28%, rgba(255, 235, 165, 0.45), transparent 36%),
+    radial-gradient(circle at 78% 68%, rgba(165, 220, 255, 0.35), transparent 40%);
+  mix-blend-mode: screen;
+  transform: translate3d(calc(var(--px) * -3px), calc(var(--py) * -2px), -8px);
+  animation: p25dMistDrift 5s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes p25dMistDrift {
+  0%   { opacity: 0.45; transform: translate3d(-4px, 2px, -8px) scale(1); }
+  100% { opacity: 0.85; transform: translate3d(5px, -4px, -8px) scale(1.08); }
+}
+
+/* Layer 2 (Hero Character Z): Cutout Transparent Portrait with 2.5D Depth, Cast Shadow & Alive Breathing! */
+.p25d-char-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transform-style: preserve-3d;
+  transform: translate3d(calc(var(--px) * 9px), calc(var(--py) * 6px), 16px)
+             rotateY(calc(var(--px) * 14deg))
+             rotateX(calc(var(--py) * -10deg));
+  transition: transform 0.12s ease-out;
+  pointer-events: none;
+}
+
+.p25d-char {
+  width: 94%;
+  height: 98%;
+  object-fit: contain;
+  object-position: center bottom;
+  transform-origin: center 82%;
+  filter:
+    drop-shadow(0 7px 7px rgba(0, 0, 0, 0.78))
+    drop-shadow(0 0 7px rgba(255, 224, 140, 0.38));
+  animation: char25DAlive 3.2s ease-in-out infinite;
+}
+
+.p25d-stage.faction-beauxbatons .p25d-char {
+  filter:
+    drop-shadow(0 7px 7px rgba(10, 22, 44, 0.78))
+    drop-shadow(0 0 8px rgba(140, 215, 255, 0.48));
+}
+
+@keyframes char25DAlive {
+  0%, 100% { transform: translateY(1px) scale(1.02, 1.0) rotateY(-8deg); }
+  50%      { transform: translateY(-4px) scale(1.04, 1.05) rotateY(8deg); }
+}
+
+/* Layer 3 (Foreground Z): Iridescent Floating Bubbles & Golden Stardust Passing IN FRONT of the Character! */
+.p25d-fg-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translate3d(calc(var(--px) * 15px), calc(var(--py) * 10px), 28px);
+  transition: transform 0.12s ease-out;
+}
+
+.p25d-bubble {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.92), rgba(165, 225, 255, 0.35) 55%, rgba(255, 195, 240, 0.45) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 0 8px rgba(255, 235, 170, 0.6);
+  animation: p25dBubbleFloat 4.2s ease-in-out infinite;
+}
+
+.p25d-bubble.b1 { width: 12px; height: 12px; left: 8%; bottom: 14%; animation-delay: 0s; }
+.p25d-bubble.b2 { width: 9px;  height: 9px;  right: 10%; top: 18%; animation-delay: -1.4s; }
+.p25d-bubble.b3 { width: 7px;  height: 7px;  right: 16%; bottom: 24%; animation-delay: -2.6s; }
+
+@keyframes p25dBubbleFloat {
+  0%, 100% { transform: translateY(0px) scale(0.95); opacity: 0.7; }
+  50%      { transform: translateY(-9px) scale(1.12); opacity: 1; }
+}
+
+.p25d-sparkle {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(2px 2px at 18% 32%, #fff8d6, transparent),
+    radial-gradient(2px 2px at 82% 28%, #ffe58f, transparent),
+    radial-gradient(1.5px 1.5px at 74% 72%, #d8f3ff, transparent),
+    radial-gradient(1.5px 1.5px at 26% 78%, #fff3c4, transparent);
+  animation: p25dSparklePulse 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes p25dSparklePulse {
+  0%   { opacity: 0.35; }
+  100% { opacity: 0.95; }
+}
+
+/* Board card portrait container sizing */
+.board-card-art-25d {
+  height: 58%;
+  width: 100%;
+  padding: 2px 3px 0;
+}
+
+.hc-top-art-25d {
+  height: 68px;
+  width: 100%;
+  padding: 2px 3px 0;
+  position: relative;
+}
+
+.inspect-art-25d {
+  width: 100%;
+  height: 150px;
+  margin-bottom: 8px;
+}
+
+.codex-art-25d {
+  width: 100%;
+  height: 132px;
+  padding: 4px 5px 0;
 }
 
 body.mode-3d .board-card .card-face-front {

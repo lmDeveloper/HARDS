@@ -372,6 +372,50 @@
     return div;
   }
 
+  // Build the 5-Layer 2.5D Parallax Character Portrait Window (only the character inside is 2.5D!)
+  function getCutoutSrc(item) {
+    if (item.cutout) return item.cutout;
+    if (item.portrait) return item.portrait.replace('assets/portraits/', 'assets/portraits_cutout/').replace(/\.jpe?g$/i, '.png');
+    return '';
+  }
+
+  function render25DPortraitHTML(item, arched = true) {
+    const cutoutSrc = getCutoutSrc(item);
+    return `
+      <div class="p25d-stage faction-${item.faction} ${arched ? 'arched' : ''}">
+        <div class="p25d-bg"></div>
+        <div class="p25d-mist"></div>
+        <div class="p25d-char-wrap">
+          <img class="p25d-char" src="${cutoutSrc}" alt="${item.name}" onerror="this.src='${item.portrait || ''}'" />
+        </div>
+        <div class="p25d-fg-fx">
+          <span class="p25d-bubble b1"></span>
+          <span class="p25d-bubble b2"></span>
+          <span class="p25d-bubble b3"></span>
+          <span class="p25d-sparkle"></span>
+        </div>
+      </div>
+    `;
+  }
+
+  function bind25DParallax(containerEl) {
+    containerEl.addEventListener('mousemove', e => {
+      const stage = containerEl.querySelector('.p25d-stage');
+      if (!stage) return;
+      const rect = containerEl.getBoundingClientRect();
+      const px = ((e.clientX - rect.left) / rect.width - 0.5) * 2;  // -1 .. +1
+      const py = ((e.clientY - rect.top) / rect.height - 0.5) * 2;  // -1 .. +1
+      stage.style.setProperty('--px', px.toFixed(2));
+      stage.style.setProperty('--py', py.toFixed(2));
+    });
+    containerEl.addEventListener('mouseleave', () => {
+      const stage = containerEl.querySelector('.p25d-stage');
+      if (!stage) return;
+      stage.style.setProperty('--px', '0');
+      stage.style.setProperty('--py', '0');
+    });
+  }
+
   function createBoardUnitElement(unit) {
     const wrap = document.createElement('div');
     wrap.className = `unit-3d-wrap faction-${unit.faction}`;
@@ -405,7 +449,7 @@
 
     div.innerHTML = `
       <div class="card-face-front">
-        <img class="board-card-art" src="${unit.portrait}" alt="${unit.name}" />
+        <div class="board-card-art-25d">${render25DPortraitHTML(unit, true)}</div>
         <span class="badge-range" title="攻击射程 ${unit.range} 格">🎯${unit.range}</span>
         <span class="badge-op" title="行动费 ${op}">${op}</span>
         <div class="board-card-info">
@@ -421,6 +465,8 @@
       <div class="card-edge card-edge-top"></div>
       <div class="guard-shield-3d"></div>
     `;
+
+    bind25DParallax(div);
 
     const pedestal = document.createElement('div');
     pedestal.className = 'unit-pedestal';
@@ -509,8 +555,8 @@
       el.className = `hand-card faction-${card.faction} ${canPlay ? 'playable' : 'unplayable'} ${selectedHandIndex === idx ? 'selected' : ''}`;
 
       const topArt = card.type === 'unit'
-        ? `<img src="${card.portrait}" alt="${card.name}" />`
-        : `<div class="hc-spell-icon">${card.icon || '✨'}</div>`;
+        ? `<div class="hc-top-art-25d">${render25DPortraitHTML(card, true)}</div>`
+        : `<div class="hc-top-art"><div class="hc-spell-icon">${card.icon || '✨'}</div></div>`;
 
       const opBadge = card.type === 'unit' ? `<span class="hc-op" title="行动费 ${card.opCost}">${card.opCost}</span>` : '';
 
@@ -526,7 +572,7 @@
         : `<span class="hc-type-tag">${card.type === 'order' ? '指令' : '反制'}</span>`;
 
       el.innerHTML = `
-        <div class="hc-top-art">
+        <div style="position:relative;">
           ${topArt}
           <span class="hc-cost" title="部署/魔力费 ${card.cost}">${card.cost}</span>
           ${opBadge}
@@ -539,18 +585,10 @@
         ${bottomStats}
       `;
 
+      // Outer hand card stays crisp & steady; ONLY the 2.5D character layers inside shift in parallax!
       el.addEventListener('mouseenter', () => renderInspector(card));
-      el.addEventListener('mousemove', e => {
-        if (!document.body.classList.contains('mode-3d')) return;
-        const rect = el.getBoundingClientRect();
-        const rx = ((e.clientY - rect.top) / rect.height - 0.5) * -18;
-        const ry = ((e.clientX - rect.left) / rect.width - 0.5) * 18;
-        el.style.transform = `translateY(-12px) scale(1.06) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)`;
-      });
-      el.addEventListener('mouseleave', () => {
-        el.style.transform = '';
-        hideInspector();
-      });
+      bind25DParallax(el);
+      el.addEventListener('mouseleave', () => hideInspector());
       el.addEventListener('click', () => onHandCardClick(idx));
       box.appendChild(el);
     });
@@ -591,7 +629,7 @@
 
     const isUnit = item.type === 'unit' || item.kind === 'unit';
     const artHtml = isUnit
-      ? `<img class="inspect-card-art" src="${item.portrait}" alt="${item.name}" />`
+      ? `<div class="inspect-art-25d">${render25DPortraitHTML(item, true)}</div>`
       : `<div class="hc-spell-icon" style="height:88px;border-radius:8px;margin-bottom:8px;font-size:2.5rem;">${item.icon || '✨'}</div>`;
 
     const statsHtml = isUnit
@@ -937,7 +975,7 @@
         ${items.map(c => {
           const isUnit = c.type === 'unit';
           const art = isUnit
-            ? `<img class="codex-card-art" src="${c.portrait}" alt="${c.name}" />`
+            ? `<div class="codex-art-25d">${render25DPortraitHTML(c, true)}</div>`
             : `<div class="hc-spell-icon" style="height:76px;font-size:2rem;">${c.icon || '✨'}</div>`;
           const stats = isUnit
             ? `<span>部署${c.cost} / 行动${c.opCost} · 射程${c.range}</span><span>⚔️${c.atk} ❤️${c.hp}</span>`
@@ -967,6 +1005,7 @@
       section(`人物卡（${units.length} 张 · 不重复）`, units) +
       section(`指令卡（共 ${orderTotal} 张 · 同名最多3张）`, orders) +
       section(`反制卡（${counters.length} 张 · 不重复）`, counters);
+    $('codex-content').querySelectorAll('.codex-card').forEach(cardEl => bind25DParallax(cardEl));
   }
 
   // ==================== Event Bindings ====================

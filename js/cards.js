@@ -621,7 +621,8 @@ function buildDeck(factionId) {
   const deck = [];
   let uid = 1;
   for (const u of units) {
-    deck.push({ ...u, keywords: [...u.keywords], uid: `${factionId}_${uid++}` });
+    const cutout = u.portrait.replace('assets/portraits/', 'assets/portraits_cutout/').replace(/\.jpe?g$/i, '.png');
+    deck.push({ ...u, cutout, keywords: [...u.keywords], uid: `${factionId}_${uid++}` });
   }
   for (const o of orders) {
     for (let i = 0; i < (o.copies || 1); i++) {

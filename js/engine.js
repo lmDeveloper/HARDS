@@ -324,6 +324,7 @@ class GameEngine {
       enName: card.enName,
       role: card.role,
       portrait: card.portrait,
+      cutout: card.cutout || card.portrait.replace('assets/portraits/', 'assets/portraits_cutout/').replace(/\.jpe?g$/i, '.png'),
       cost: card.cost,
       opCost: card.opCost,
       tempOpCost: null,
