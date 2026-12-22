@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>HARDS · 棋盘与双学院总部高清导出</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: "PingFang SC", "Hiragino Sans GB", "Songti SC", "Microsoft YaHei", serif;
+      color: #f8efd4;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    .poster {
+      width: 1800px;
+      height: 1560px;
+      padding: 34px 48px 36px;
+      background-image:
+        linear-gradient(180deg, rgba(16, 11, 10, 0.72) 0%, rgba(18, 12, 10, 0.62) 48%, rgba(12, 10, 14, 0.84) 100%),
+        url('assets/bg_hogwarts.jpg');
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 28px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(58, 18, 22, 0.9), rgba(20, 42, 68, 0.9));
+      border: 2px solid #d4af37;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), inset 0 0 18px rgba(212, 175, 55, 0.32);
+    }
+
+    .header-title {
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #ffe6a0;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+    }
+
+    .header-sub {
+      font-size: 0.96rem;
+      color: rgba(248, 239, 212, 0.85);
+      margin-top: 4px;
+    }
+
+    .header-pill {
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1.5px solid #e6c667;
+      background: rgba(0, 0, 0, 0.35);
+      color: #ffe8a3;
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    /* Top Row: Two Academy HQ Showcase Cards */
+    .hq-showcase-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+
+    .hq-panel {
+      display: grid;
+      grid-template-columns: 270px 1fr 142px;
+      gap: 18px;
+      align-items: center;
+      padding: 18px 20px;
+      border-radius: 18px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
+    }
+
+    .hq-panel.hogwarts {
+      background: linear-gradient(135deg, rgba(64, 18, 22, 0.92), rgba(32, 15, 13, 0.92));
+      border: 2.5px solid #d4a448;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6), inset 0 0 22px rgba(212, 175, 55, 0.25);
+    }
+
+    .hq-panel.beauxbatons {
+      background: linear-gradient(135deg, rgba(22, 54, 86, 0.92), rgba(14, 30, 48, 0.92));
+      border: 2.5px solid #8ec8f5;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6), inset 0 0 22px rgba(142, 200, 245, 0.28);
+    }
+
+    .hq-art-frame {
+      width: 270px;
+      height: 224px;
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+      border: 3px solid #ffd86b;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65);
+    }
+
+    .hq-panel.beauxbatons .hq-art-frame {
+      border-color: #a8dcff;
+    }
+
+    .hq-art-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    .hq-art-hp {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(18, 12, 10, 0.88);
+      border: 1.5px solid #ffd54f;
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 900;
+    }
+
+    .hq-panel.beauxbatons .hq-art-hp {
+      border-color: #9dd4ff;
+    }
+
+    .hq-info h2 {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #ffe7a1;
+      margin-bottom: 4px;
+    }
+
+    .hq-panel.beauxbatons .hq-info h2 {
+      color: #d6f0ff;
+    }
+
+    .hq-info .en {
+      font-size: 0.82rem;
+      font-style: italic;
+      opacity: 0.78;
+      margin-bottom: 10px;
+    }
+
+    .hq-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .hq-tag {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .hq-info p {
+      font-size: 0.88rem;
+      line-height: 1.52;
+      color: rgba(255, 246, 224, 0.92);
+    }
+
+    .cardback-mini {
+      width: 142px;
+      height: 210px;
+      border-radius: 12px;
+      border: 2.5px solid #d4a448;
+      background-size: cover;
+      background-position: center;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .hq-panel.beauxbatons .cardback-mini {
+      border-color: #8ec8f5;
+    }
+
+    .cardback-mini span {
+      width: 100%;
+      text-align: center;
+      padding: 16px 6px 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #fff3cc;
+      background: linear-gradient(to top, rgba(10, 8, 8, 0.92), transparent);
+    }
+
+    /* Main Board Section */
+    .board-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .board-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .board-section-title {
+      font-size: 1.32rem;
+      font-weight: 900;
+      color: #ffe6a0;
+      letter-spacing: 1.5px;
+    }
+
+    .legend-bar {
+      display: flex;
+      gap: 14px;
+      font-size: 0.86rem;
+      color: #f4e6c6;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(18, 12, 10, 0.72);
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+    }
+    .dot.enemy { background: rgba(110, 155, 200, 0.65); border: 1px solid #9dd4ff; }
+    .dot.player { background: rgba(168, 72, 68, 0.65); border: 1px solid #ffd54f; }
+    .dot.front { background: #ffd54f; }
+
+    /* 4x5 Tactical Board */
+    .board-frame {
+      flex: 1;
+      position: relative;
+      padding: 18px 22px;
+      border-radius: 22px;
+      background: rgba(24, 16, 12, 0.46);
+      border: 3px solid #d4af37;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72), inset 0 0 32px rgba(255, 224, 140, 0.2);
+      display: grid;
+      grid-template-columns: 150px repeat(5, minmax(0, 1fr));
+      grid-template-rows: repeat(4, minmax(0, 1fr));
+      min-height: 0;
+      gap: 14px;
+    }
+
+    /* Center Frontline Gold Divider */
+    .frontline-divider {
+      position: absolute;
+      left: 18px;
+      right: 22px;
+      top: 50%;
+      height: 3px;
+      transform: translateY(-50%);
+      background: linear-gradient(90deg, transparent, #ffd86b 12%, #fff3c4 50%, #ffd86b 88%, transparent);
+      box-shadow: 0 0 14px rgba(255, 216, 107, 0.85);
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .row-tag {
+      border-radius: 12px;
+      background: rgba(14, 10, 10, 0.72);
+      border: 1.5px solid rgba(255, 232, 165, 0.3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px;
+      gap: 5px;
+    }
+
+    .row-tag.bb { border-left: 5px solid #8ec8f5; }
+    .row-tag.hw { border-left: 5px solid #ffd54f; }
+
+    .row-tag .r-num {
+      font-size: 0.85rem;
+      font-weight: 800;
+      opacity: 0.82;
+    }
+
+    .row-tag .r-name {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #fff3d1;
+    }
+
+    .row-tag .r-desc {
+      font-size: 0.74rem;
+      color: rgba(248, 239, 212, 0.74);
+      line-height: 1.3;
+    }
+
+    .cell {
+      position: relative;
+      min-height: 0;
+      overflow: hidden;
+      border-radius: 14px;
+      border: 2px dashed rgba(255, 240, 200, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .cell.bb-zone {
+      background: rgba(42, 76, 112, 0.34);
+      border-color: rgba(168, 216, 255, 0.48);
+    }
+
+    .cell.hw-zone {
+      background: rgba(96, 36, 32, 0.34);
+      border-color: rgba(255, 220, 145, 0.48);
+    }
+
+    .cell-coord {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: rgba(255, 245, 220, 0.42);
+      letter-spacing: 0.5px;
+    }
+
+    /* Placed HQ Castle on Board */
+    .board-hq {
+      width: 90%;
+      height: 90%;
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+      border: 3px solid #ffd86b;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.75), 0 0 22px rgba(255, 216, 107, 0.65);
+    }
+
+    .board-hq.bb {
+      border-color: #a8dcff;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.75), 0 0 22px rgba(135, 206, 255, 0.7);
+    }
+
+    .board-hq img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .board-hq-cap {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 16px 8px 6px;
+      text-align: center;
+      background: linear-gradient(to top, rgba(14, 10, 8, 0.94) 45%, transparent);
+      font-size: 0.88rem;
+      font-weight: 900;
+      color: #fff4d1;
+    }
+  </style>
+</head>
+<body>
+  <div class="poster">
+    <div class="header">
+      <div>
+        <div class="header-title">🏰 HARDS · 双学院总部与 4×5 魔法战线棋盘</div>
+        <div class="header-sub">Hogwarts vs. Beauxbatons · 自由布防底线两排 · 横竖移动 / 八向直线攻击 · 支援线与前线立体攻防</div>
+      </div>
+      <div class="header-pill">4×5 战棋沙盘 · 双学院核心</div>
+    </div>
+
+    <div class="hq-showcase-row">
+      <div class="hq-panel hogwarts">
+        <div class="hq-art-frame">
+          <img src="assets/hq_hogwarts.jpg" alt="霍格沃茨城堡" />
+          <div class="hq-art-hp">❤️ 20 / 20</div>
+        </div>
+        <div class="hq-info">
+          <h2>🦁 霍格沃茨城堡</h2>
+          <div class="en">Hogwarts School of Witchcraft and Wizardry</div>
+          <div class="hq-tags">
+            <span class="hq-tag">学院总部</span>
+            <span class="hq-tag">防守反击</span>
+            <span class="hq-tag">5张不重复反制</span>
+          </div>
+          <p>古老而坚韧的苏格兰魔法城堡。擅长多重反制咒与伙伴护卫；开局可自由置于己方底线两排任意格，紧邻空位均可直接部署人物。</p>
+        </div>
+        <div class="cardback-mini" style="background-image:url('assets/cardback_hogwarts.jpg')">
+          <span>霍格沃茨专属卡背</span>
+        </div>
+      </div>
+
+      <div class="hq-panel beauxbatons">
+        <div class="hq-art-frame">
+          <img src="assets/hq_beauxbatons.jpg" alt="布斯巴顿宫殿" />
+          <div class="hq-art-hp">❤️ 20 / 20</div>
+        </div>
+        <div class="hq-info">
+          <h2>🦋 布斯巴顿宫殿</h2>
+          <div class="en">Beauxbatons Academy of Magic</div>
+          <div class="hq-tags">
+            <span class="hq-tag">学院总部</span>
+            <span class="hq-tag">高频魔咒</span>
+            <span class="hq-tag">20张灵动指令</span>
+          </div>
+          <p>优雅华丽的法式水晶魔法宫殿。擅长高频指令连击、低费拉扯与控场；开局可自由置于己方底线两排任意格，紧邻空位均可直接部署人物。</p>
+        </div>
+        <div class="cardback-mini" style="background-image:url('assets/cardback_beauxbatons.jpg')">
+          <span>布斯巴顿专属卡背</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="board-section">
+      <div class="board-section-head">
+        <div class="board-section-title">⚔️ 4 × 5 魔法战线棋盘（四排五列）</div>
+        <div class="legend-bar">
+          <div class="legend-item"><span class="dot enemy"></span>布斯巴顿阵区（第 1~2 排）</div>
+          <div class="legend-item"><span class="dot front"></span>中央交锋前线</div>
+          <div class="legend-item"><span class="dot player"></span>霍格沃茨阵区（第 3~4 排）</div>
+        </div>
+      </div>
+
+      <div class="board-frame" id="board">
+        <div class="frontline-divider"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const rows = [
+      { cls: 'bb', num: '第 1 排', name: '敌方支援线', desc: '布斯巴顿部署线\n总部可选底排', zone: 'bb-zone' },
+      { cls: 'bb', num: '第 2 排', name: '敌方前线',   desc: '前线交锋区\n总部亦可选此排', zone: 'bb-zone' },
+      { cls: 'hw', num: '第 3 排', name: '我方前线',   desc: '前线交锋区\n总部亦可选此排', zone: 'hw-zone' },
+      { cls: 'hw', num: '第 4 排', name: '我方支援线', desc: '霍格沃茨部署线\n总部可选底排', zone: 'hw-zone' }
+    ];
+    const cols = ['A', 'B', 'C', 'D', 'E'];
+    const board = document.getElementById('board');
+
+    rows.forEach((row, r) => {
+      const tag = document.createElement('div');
+      tag.className = `row-tag ${row.cls}`;
+      tag.innerHTML = `
+        <div class="r-num">${row.num}</div>
+        <div class="r-name">${row.name}</div>
+        <div class="r-desc">${row.desc.replace('\n', '<br/>')}</div>
+      `;
+      board.appendChild(tag);
+
+      for (let c = 0; c < 5; c++) {
+        const cell = document.createElement('div');
+        cell.className = `cell ${row.zone}`;
+        cell.innerHTML = `<span class="cell-coord">${cols[c]}${r + 1}</span>`;
+        board.appendChild(cell);
+      }
+    });
+  </script>
+</body>
+</html>

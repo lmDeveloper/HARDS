@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>HARDS 卡牌高清导出</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      font-family: "PingFang SC", "Hiragino Sans GB", "Songti SC", "Microsoft YaHei", serif;
+      color: #f8efd4;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    body.faction-hogwarts {
+      --border-gold: #d4a448;
+      --border-light: #ffe299;
+      --accent-soft: rgba(212, 175, 55, 0.45);
+      --pill-bg: rgba(139, 30, 36, 0.14);
+      --pill-color: #6b151a;
+      --sheet-bg: url('assets/bg_hogwarts.jpg');
+      --card-bg: url('assets/cardbg_hogwarts.jpg');
+      --arch-bg: url('assets/arch_bg_hogwarts.jpg');
+      --card-back: url('assets/cardback_hogwarts.jpg');
+      --header-grad: linear-gradient(135deg, rgba(64, 18, 22, 0.92), rgba(32, 14, 12, 0.92));
+      --tint: rgba(22, 12, 10, 0.78);
+    }
+
+    body.faction-beauxbatons {
+      --border-gold: #7ab6e8;
+      --border-light: #d6f0ff;
+      --accent-soft: rgba(122, 182, 232, 0.48);
+      --pill-bg: rgba(46, 109, 158, 0.16);
+      --pill-color: #164870;
+      --sheet-bg: url('assets/bg_beauxbatons.jpg');
+      --card-bg: url('assets/cardbg_beauxbatons.jpg');
+      --arch-bg: url('assets/arch_bg_beauxbatons.jpg');
+      --card-back: url('assets/cardback_beauxbatons.jpg');
+      --header-grad: linear-gradient(135deg, rgba(22, 54, 86, 0.92), rgba(14, 30, 48, 0.92));
+      --tint: rgba(12, 24, 38, 0.76);
+    }
+
+    .sheet {
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      padding: 36px 48px 44px;
+      background-image: linear-gradient(180deg, var(--tint), rgba(10, 10, 14, 0.86)), var(--sheet-bg);
+      background-size: cover;
+      background-position: center;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 28px;
+      margin-bottom: 28px;
+      border-radius: 16px;
+      background: var(--header-grad);
+      border: 2px solid var(--border-gold);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), inset 0 0 18px var(--accent-soft);
+    }
+
+    .sheet-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .sheet-crest {
+      font-size: 2.5rem;
+      filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.6));
+    }
+
+    .sheet-title {
+      font-size: 1.95rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: var(--border-light);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+    }
+
+    .sheet-subtitle {
+      font-size: 0.95rem;
+      color: rgba(248, 239, 212, 0.82);
+      margin-top: 3px;
+      letter-spacing: 0.5px;
+    }
+
+    .sheet-badge {
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-gold);
+      background: rgba(0, 0, 0, 0.35);
+      color: var(--border-light);
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 22px 0 16px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--border-light);
+      letter-spacing: 1.5px;
+    }
+
+    .section-heading:first-of-type {
+      margin-top: 0;
+    }
+
+    .section-heading::after {
+      content: '';
+      flex: 1;
+      height: 1.5px;
+      background: linear-gradient(90deg, var(--border-gold), transparent);
+      opacity: 0.7;
+    }
+
+    /* Grids */
+    .units-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 280px);
+      gap: 20px;
+      justify-content: center;
+    }
+
+    .flex-row-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    /* Individual Collector Card (280 x 412 logical px -> 560 x 824 @2x) */
+    .card {
+      width: 280px;
+      height: 412px;
+      border-radius: 16px;
+      border: 3px solid var(--border-gold);
+      background-image: linear-gradient(180deg, rgba(255, 249, 234, 0.42), rgba(248, 236, 208, 0.86)), var(--card-bg);
+      background-size: cover;
+      background-position: center;
+      color: #241811;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65), inset 0 0 0 1.5px rgba(255, 255, 255, 0.5);
+    }
+
+    body.faction-beauxbatons .card {
+      background-image: linear-gradient(180deg, rgba(244, 250, 255, 0.44), rgba(226, 242, 255, 0.88)), var(--card-bg);
+    }
+
+    /* Arched Stained-Glass Art Window */
+    .card-art-wrap {
+      height: 222px;
+      padding: 10px 12px 0;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .arch-window {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 46% 46% 10px 10px / 28% 28% 10px 10px;
+      border: 2.5px solid var(--border-gold);
+      overflow: hidden;
+      background: #141c30;
+      box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.78), 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .arch-bg {
+      position: absolute;
+      inset: -6%;
+      background-image: var(--arch-bg);
+      background-size: cover;
+      background-position: center 22%;
+      filter: brightness(0.95) contrast(1.06);
+    }
+
+    .arch-mist {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 24% 28%, rgba(255, 235, 165, 0.36), transparent 40%),
+        radial-gradient(circle at 78% 68%, rgba(165, 220, 255, 0.28), transparent 44%);
+    }
+
+    .arch-char {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .arch-char img {
+      width: 94%;
+      height: 98%;
+      object-fit: contain;
+      object-position: center bottom;
+      filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 8px rgba(255, 224, 140, 0.38));
+    }
+
+    body.faction-beauxbatons .arch-char img {
+      filter: drop-shadow(0 8px 8px rgba(10, 22, 44, 0.78)) drop-shadow(0 0 10px rgba(140, 215, 255, 0.48));
+    }
+
+    .arch-hq-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    .arch-bubble {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.92), rgba(165, 225, 255, 0.35) 55%, rgba(255, 195, 240, 0.45) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 0 8px rgba(255, 235, 170, 0.6);
+    }
+    .arch-bubble.b1 { width: 16px; height: 16px; left: 10%; bottom: 16%; }
+    .arch-bubble.b2 { width: 12px; height: 12px; right: 12%; top: 20%; }
+    .arch-bubble.b3 { width: 9px; height: 9px; right: 18%; bottom: 26%; }
+
+    /* Spell Rune & Emblem */
+    .spell-rune {
+      position: absolute;
+      width: 146px;
+      height: 146px;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 2.5px dashed var(--spell-color, #ffd54f);
+      background: radial-gradient(circle, var(--spell-glow, rgba(255, 213, 79, 0.42)) 0%, transparent 72%);
+      box-shadow: 0 0 24px var(--spell-glow, rgba(255, 213, 79, 0.55)), inset 0 0 18px var(--spell-glow, rgba(255, 213, 79, 0.35));
+    }
+
+    .spell-emblem {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 5.2rem;
+      line-height: 1;
+      filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 18px var(--spell-color, #ffd54f));
+    }
+
+    /* Top Badges */
+    .orb-cost {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff1b8, #d49b1a);
+      color: #2b1808;
+      font-size: 1.25rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff5cc;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.55);
+      z-index: 5;
+    }
+
+    .orb-op {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #4a96d6, #1b4368);
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #d4ecff;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.55);
+      z-index: 5;
+    }
+
+    .badge-range {
+      position: absolute;
+      top: 52px;
+      left: 10px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(24, 18, 14, 0.86);
+      color: #ffe28a;
+      font-size: 0.78rem;
+      font-weight: 800;
+      border: 1px solid rgba(255, 224, 130, 0.55);
+      z-index: 5;
+    }
+
+    .badge-copies {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(20, 16, 14, 0.85);
+      color: #ffe69c;
+      font-size: 0.82rem;
+      font-weight: 800;
+      border: 1.5px solid var(--border-gold);
+      z-index: 5;
+    }
+
+    /* Card Text Body */
+    .card-body {
+      flex: 1;
+      padding: 8px 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .card-name-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.14);
+      padding-bottom: 4px;
+    }
+
+    .card-name {
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: #1e130c;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-role {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.08);
+      color: #4d3523;
+      flex-shrink: 0;
+    }
+
+    .card-en {
+      font-size: 0.72rem;
+      color: #6a5442;
+      font-style: italic;
+      margin-top: -3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kw-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 1px;
+    }
+
+    .kw-pill {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--pill-bg);
+      color: var(--pill-color);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .card-desc {
+      font-size: 0.8rem;
+      line-height: 1.42;
+      color: #2f2016;
+      flex: 1;
+    }
+
+    /* Bottom Stat Footer */
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px 10px;
+      margin-top: auto;
+    }
+
+    .stat-atk, .stat-hp {
+      min-width: 44px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 9px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .stat-atk { background: linear-gradient(135deg, #d64538, #9c251b); border: 1.5px solid #ffbe76; }
+    .stat-hp  { background: linear-gradient(135deg, #2ecc71, #1e8449); border: 1.5px solid #a8f0c6; }
+
+    .footer-type-pill {
+      margin: 0 auto;
+      padding: 4px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      background: rgba(0, 0, 0, 0.1);
+      color: #3a2618;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+    }
+
+    /* Card Back Collector Card */
+    .card.card-back-showcase,
+    body.faction-beauxbatons .card.card-back-showcase,
+    body.faction-hogwarts .card.card-back-showcase {
+      background-image: var(--card-back);
+      background-size: cover;
+      background-position: center;
+      justify-content: flex-end;
+    }
+
+    .card-back-label {
+      background: linear-gradient(to top, rgba(12, 10, 10, 0.92), rgba(12, 10, 10, 0));
+      color: var(--border-light);
+      text-align: center;
+      padding: 26px 12px 14px;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" class="sheet"></div>
+
+  <script src="js/cards.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const sheet = params.get('sheet') || 'hw_units';
+    const isHogwarts = sheet.startsWith('hw_');
+    const isUnits = sheet.endsWith('_units');
+    const faction = isHogwarts ? 'hogwarts' : 'beauxbatons';
+    document.body.className = `faction-${faction}`;
+
+    const data = window.GAME_DATA;
+    const meta = data.FACTION_META[faction];
+    const deckDef = data.getCodexCards(faction);
+
+    function getCutoutSrc(item) {
+      if (item.cutout) return item.cutout;
+      if (item.portrait) return item.portrait.replace('assets/portraits/', 'assets/portraits_cutout/').replace(/\.jpe?g$/i, '.png');
+      return '';
+    }
+
+    function getSpellTheme(card) {
+      if (card.type === 'counter') return { color: '#74d0ff', glow: 'rgba(116, 208, 255, 0.5)' };
+      const t = card.effect ? card.effect.type : '';
+      if (t.includes('damage')) return { color: '#ff6b57', glow: 'rgba(255, 92, 72, 0.52)' };
+      if (t.includes('heal')) return { color: '#5ee28a', glow: 'rgba(94, 226, 138, 0.5)' };
+      if (t.includes('charm') || t.includes('debuff')) return { color: '#df8cff', glow: 'rgba(215, 130, 255, 0.5)' };
+      if (t.includes('aoe')) return { color: '#9ee4ff', glow: 'rgba(130, 220, 255, 0.55)' };
+      return faction === 'beauxbatons'
+        ? { color: '#8fd4ff', glow: 'rgba(130, 205, 255, 0.5)' }
+        : { color: '#ffd86b', glow: 'rgba(255, 212, 95, 0.52)' };
+    }
+
+    function renderUnitCard(u) {
+      const cutout = getCutoutSrc(u);
+      const kws = (u.keywords || []).map(k => {
+        const m = data.KEYWORD_META[k];
+        if (!m) return '';
+        const extra = k === 'heavyArmor' ? u.heavyArmor : '';
+        return `<span class="kw-pill">${m.icon}${m.name}${extra}</span>`;
+      }).join('');
+      return `
+        <div class="card">
+          <div class="orb-cost">${u.cost}</div>
+          <div class="orb-op">${u.opCost}</div>
+          <div class="badge-range">🎯射程${u.range}</div>
+          <div class="card-art-wrap">
+            <div class="arch-window">
+              <div class="arch-bg"></div>
+              <div class="arch-mist"></div>
+              <div class="arch-char">
+                <img src="${cutout}" alt="${u.name}" onerror="this.src='${u.portrait}'" />
+              </div>
+              <span class="arch-bubble b1"></span>
+              <span class="arch-bubble b2"></span>
+              <span class="arch-bubble b3"></span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-name-row">
+              <div class="card-name">${u.name}</div>
+              <div class="card-role">${u.role || '人物'}</div>
+            </div>
+            <div class="card-en">${u.enName || ''}</div>
+            <div class="kw-row">${kws}</div>
+            <div class="card-desc">${u.skillText}</div>
+          </div>
+          <div class="card-footer">
+            <div class="stat-atk">⚔ ${u.atk}</div>
+            <div class="stat-hp">❤ ${u.hp}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSpellCard(c) {
+      const theme = getSpellTheme(c);
+      const typeLabel = c.type === 'order' ? '指令卡' : '反制卡';
+      return `
+        <div class="card">
+          <div class="orb-cost">${c.cost}</div>
+          <div class="card-art-wrap">
+            <div class="arch-window" style="--spell-color:${theme.color};--spell-glow:${theme.glow};">
+              <div class="arch-bg"></div>
+              <div class="arch-mist"></div>
+              <div class="spell-rune"></div>
+              <div class="spell-emblem">${c.icon || '✨'}</div>
+              <span class="arch-bubble b1"></span>
+              <span class="arch-bubble b2"></span>
+              <span class="arch-bubble b3"></span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-name-row">
+              <div class="card-name">${c.name}</div>
+              <div class="card-role">${typeLabel}</div>
+            </div>
+            <div class="card-desc" style="margin-top:4px;font-size:0.86rem;">${c.skillText}</div>
+          </div>
+          <div class="card-footer">
+            <div class="footer-type-pill">${meta.crest} ${meta.name} · ${typeLabel}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHQCard() {
+      return `
+        <div class="card">
+          <div class="card-art-wrap">
+            <div class="arch-window">
+              <img class="arch-hq-img" src="${meta.hqImage}" alt="${meta.hqName}" />
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-name-row">
+              <div class="card-name">${meta.hqName}</div>
+              <div class="card-role">学院牌</div>
+            </div>
+            <div class="card-en">${meta.enName}</div>
+            <div class="card-desc" style="margin-top:4px;">${meta.hqDesc} 开局可自由放置于己方底线两排任意位置，紧邻空位可直接部署人物。</div>
+          </div>
+          <div class="card-footer">
+            <div class="stat-hp" style="margin:0 auto;padding:0 18px;">❤️ 20 生命值</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCardBack() {
+      return `
+        <div class="card card-back-showcase">
+          <div class="card-back-label">${meta.crest} ${meta.name}专属卡背</div>
+        </div>
+      `;
+    }
+
+    const root = document.getElementById('root');
+    if (isUnits) {
+      root.innerHTML = `
+        <div class="sheet-header">
+          <div class="sheet-title-wrap">
+            <div class="sheet-crest">${meta.crest}</div>
+            <div>
+              <div class="sheet-title">HARDS · ${meta.name}人物卡牌全览</div>
+              <div class="sheet-subtitle">${meta.enName} · 18 位不重复传奇人物（左上魔力费 / 右上行动费 / 左下攻击 / 右下生命）</div>
+            </div>
+          </div>
+          <div class="sheet-badge">人物卡 · 共 18 张</div>
+        </div>
+        <div class="units-grid">
+          ${deckDef.units.map(renderUnitCard).join('')}
+        </div>
+      `;
+    } else {
+      const orderTotal = deckDef.orders.reduce((s, c) => s + (c.copies || 1), 0);
+      const counterTotal = deckDef.counters.length;
+      root.innerHTML = `
+        <div class="sheet-header">
+          <div class="sheet-title-wrap">
+            <div class="sheet-crest">${meta.crest}</div>
+            <div>
+              <div class="sheet-title">HARDS · ${meta.name}指令、反制与学院卡牌</div>
+              <div class="sheet-subtitle">${meta.enName} · 指令 ${orderTotal} 张 + 反制 ${counterTotal} 张 + 学院核心牌 & 专属卡背</div>
+            </div>
+          </div>
+          <div class="sheet-badge">其他卡牌 · 共 ${orderTotal + counterTotal} 张</div>
+        </div>
+
+        <div class="section-heading">📜 指令卡（${deckDef.orders.length} 种 · 共 ${orderTotal} 张，同名最多 3 张）</div>
+        <div class="flex-row-grid">
+          ${deckDef.orders.map(renderSpellCard).join('')}
+        </div>
+
+        <div class="section-heading">🔮 反制卡（${counterTotal} 种 · 共 ${counterTotal} 张，不重复） & 🏰 学院核心与卡背</div>
+        <div class="flex-row-grid">
+          ${deckDef.counters.map(renderSpellCard).join('')}
+          ${renderHQCard()}
+          ${renderCardBack()}
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>
